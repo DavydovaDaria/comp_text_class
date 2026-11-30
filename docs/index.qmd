@@ -1,13 +1,13 @@
 ---
-title: "Hosting a GitHub Page"
-author: "Rob Wells"
+title: "Trying to Host a GitHub Page"
+author: "Daria Davydova"
 date: "6-1-2026"
 format:
   html:
     theme: cosmo
 ---
 
-Tried again
+Tried again and again
 
 # Hosting a GitHub Page - R Cheat Sheet
 
