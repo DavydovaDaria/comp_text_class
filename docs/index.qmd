@@ -190,7 +190,7 @@ Kremlin Ideologist
 
 From a **Datawrapper**
 
-<iframe title="Mentions of civilian casualties in state-aligned media" aria-label="Map" id="datawrapper-chart-z4bny" src="https://datawrapper.dwcdn.net/Rd4sm/1/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="500" data-external="1">
+<iframe title="Mentions of civilian casualties in state-aligned media" aria-label="Map" id="datawrapper-chart-z4bny" src="https://datawrapper.dwcdn.net/Rd4sm/1/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="500" data-external="1"> 
 
 </iframe>
 
