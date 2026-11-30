@@ -4,7 +4,7 @@ author: "Daria Davydova"
 date: "6-1-2026"
 format:
   html:
-  embed-resources: true
+    embed-resources: true
     theme: cosmo
 ---
 
