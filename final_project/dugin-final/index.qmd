@@ -130,7 +130,7 @@ textdata %>%
 
 **The Full-Scale Invasion of Ukraine: Main Phase![The Full-Scale Invasion of Ukraine: Main Phase](charts/rq2/wordcloud_6.svg)**
 
-## **Most Frequent Bigrams by Period**
+## **Most Frequent Bigrams by Period** 
 
 ![Before The Crimea Annexation and The Donbas War](charts/rq2/bigrams1.png)
 
