@@ -1,0 +1,458 @@
+---
+title: "topic_modeling_Daria_11/11"
+output: html_document
+date: "2026-11-11"
+---
+
+```{r}
+ install.packages("here")
+ install.packages("tidytext")
+ install.packages("quanteda")
+ install.packages("tm")
+ install.packages("topicmodels")
+ install.packages("reshape2")
+ install.packages("ggplot2")
+ install.packages("wordcloud")
+ install.packages("pals")
+ install.packages("SnowballC")
+ install.packages("lda")
+ install.packages("ldatuning")
+ install.packages("kableExtra")
+ install.packages("DT")
+ install.packages("flextable")
+ install.packages("remotes")
+ remotes::install_github("rlesur/klippy")
+install.packages("rio")
+install.packages("readtext")
+install.packages("formattable")
+
+```
+
+```{r include=FALSE}
+# set options
+options(stringsAsFactors = F)         # no automatic data transformation
+options("scipen" = 100, "digits" = 4) # suppress math annotation
+# load packages
+here::here()
+library(tidyverse)
+library(tidytext)
+library(rio)
+library(readtext)
+#topic modeling
+library(quanteda)
+library(tm)
+library(topicmodels)
+library(lda)
+remotes::install_github("nikita-moor/ldatuning")
+# from tutorial packages
+library(DT)
+library(knitr) 
+library(kableExtra) 
+library(reshape2)
+library(ggplot2)
+library(wordcloud)
+library(pals)
+library(SnowballC)
+library(flextable)
+
+```
+
+### Import Data
+
+```{r include=FALSE}
+#import 425 text files that were compiled into a df  
+dugin_modeling <- read_csv("text_clean.csv")
+```
+
+# Topic Modeling Predmoninantly White-Owned Papers
+
+### Process into corpus object
+
+```{r}
+textdata <- dugin_modeling %>% 
+  select(filename, sentence, published_date) %>% 
+  as.data.frame() %>% 
+  rename(doc_id = filename, text= sentence) %>%
+  mutate(year = year(published_date))
+```
+
+### Remove stopwords, clean corpus
+
+```{r}
+# 1. Define standard stopwords
+english_stopwords <- stopwords("en")
+
+# 2. Build corpus
+corpus_tm <- Corpus(DataframeSource(textdata))
+
+# 3. Clean in correct sequence
+processedCorpus <- tm_map(corpus, content_transformer(tolower))
+processedCorpus <- tm_map(processedCorpus, removePunctuation, preserve_intra_word_dashes = TRUE)
+processedCorpus <- tm_map(processedCorpus, removeNumbers)
+
+# Remove stopwords BEFORE stemming
+processedCorpus <- tm_map(processedCorpus, removeWords, english_stopwords)
+
+# Stem documents after removing stopwords
+processedCorpus <- tm_map(processedCorpus, stemDocument, language = "en")
+processedCorpus <- tm_map(processedCorpus, stripWhitespace)
+```
+
+```{r tm3a}
+#DTM: rows correspond to the documents in the corpus. Columns correspond to the terms in the documents. Cells correspond to the weights of the terms. (Girder)
+# compute document term matrix with terms >= minimumFrequency
+minimumFrequency <- 5
+DTM <- DocumentTermMatrix(processedCorpus, control = list(bounds = list(global = c(minimumFrequency, Inf))))
+# have a look at the number of documents and terms in the matrix
+dim(DTM)
+# due to vocabulary pruning, we have empty rows in our DTM
+# LDA does not like this. So we remove those docs from the
+# DTM and the metadata
+sel_idx <- slam::row_sums(DTM) > 0
+DTM <- DTM[sel_idx, ]
+textdata <- textdata[sel_idx, ]
+#5 term minimum[1] 1387 3019
+#5 term minimum[1] 308597 10339
+
+```
+
+## Topic proportions over time {.unnumbered}
+
+We examine topics in the data over time by aggregating mean topic proportions per decade. These aggregated topic proportions can then be visualized, e.g. as a bar plot.
+
+```{r}
+# append decade information for aggregation
+#textdata$year <- paste0(substr(textdata$published_date, 0, 3), "0")
+```
+
+#Articles per year
+
+```{r}
+install.packages("formattable")
+articles_year <- textdata %>% 
+  distinct(doc_id, .keep_all=TRUE) %>% 
+  count(year) %>% 
+  mutate(pct_total= (n/sum(n))) %>% 
+  mutate(pct_total= formattable::percent(pct_total)) %>% 
+  arrange(desc(year))
+
+library(kableExtra)
+articles_year %>%
+  kbl(caption = "Articles by Year (n=505, 11/11/2026)", font_size = 30) %>%
+  kable_classic(full_width = F, html_font = "Cambria") %>% 
+  column_spec(1, bold = T, border_right = T) %>%
+  column_spec(2, width = "5em") %>% 
+  column_spec(3, width = "5em", background = "yellow") 
+
+
+
+#Fact check 425 articles
+#sum(articles_decades$n)
+```
+
+
+```{r tm12}
+# number of topics
+# K <- 20
+K <- 6
+# set random number generator seed
+set.seed(9161)
+#Latent Dirichlet Allocation, LDA
+topicModel2 <- LDA(DTM, K, method="Gibbs", control=list(iter = 500, verbose = 25, alpha = 0.2))
+tmResult <- posterior(topicModel2)
+theta <- tmResult$topics
+beta <- tmResult$terms
+topicNames <- apply(terms(topicModel2, 10), 2, paste, collapse = " ")  # reset topicnames
+```
+
+### Mean topic proportions per decade
+```{r}
+# Step 1: Check dimensions
+n_theta <- nrow(theta)
+n_textdata <- length(textdata$year)
+
+cat("Number of rows in theta: ", n_theta, "\n")
+cat("Number of documents in textdata: ", n_textdata, "\n")
+
+# Check if textdata contains all the documents in theta
+common_ids <- intersect(rownames(theta), textdata$doc_id) # Assuming textdata has a 'doc_id' column
+
+# Filter textdata to include only the documents present in theta
+textdata_filtered <- textdata[textdata$doc_id %in% common_ids, ]
+
+# Check dimensions after filtering
+n_textdata_filtered <- nrow(textdata_filtered)
+cat("Number of documents in filtered textdata: ", n_textdata_filtered, "\n")
+
+# Ensure the lengths match now
+#if (n_theta != n_textdata_filtered) {
+#  stop("The number of rows in 'theta' still does not match the length of 'textdata_filtered$year'.")
+#}
+
+# Align rownames of theta with filtered textdata
+theta_aligned <- theta[rownames(theta) %in% textdata_filtered$doc_id, ]
+
+# Optional: Verify the order of documents
+if (!all(rownames(theta_aligned) == textdata_filtered$doc_id)) {
+  # If the order doesn't match, reorder one to match the other
+  textdata_filtered <- textdata_filtered[match(rownames(theta_aligned), textdata_filtered$doc_id), ]
+}
+
+# Ensure they are now aligned and can be combined
+if (!all(rownames(theta_aligned) == textdata_filtered$doc_id)) {
+  stop("The document IDs still do not match. Please check the data alignment.")
+}
+
+# Step 2: Combine data
+topic_data <- data.frame(theta_aligned, year = textdata_filtered$year)
+
+# Step 3: Aggregate data
+topic_proportion_per_year <- aggregate(. ~ year, data = topic_data, FUN = mean)
+
+
+# get mean topic proportions per year
+# topic_proportion_per_year <- aggregate(theta, by = list(year = textdata$year), mean)
+# set topic names to aggregated columns
+colnames(topic_proportion_per_year)[2:(K+1)] <- topicNames
+# reshape data frame
+vizDataFrame <- melt(topic_proportion_per_year, id.vars = "year")
+
+# #filter out 1960 - one article
+#vizDataFrame <- vizDataFrame %>% 
+#   filter(!year==1960)
+```
+#Examine topic names
+```{r}
+#enframe(): Converts a named list into a dataframe.
+topics <- enframe(topicNames, name = "number", value = "text") %>% 
+  unnest(cols = c(text)) 
+  
+topics
+```
+
+### Review the topics and determine a 1-2 word label after reading the source documents.
+
+```{r}
+
+#dugin_supremacist
+
+theta2 <- as.data.frame(theta)
+
+dugin_supremacist <- theta2 %>% 
+  rownames_to_column(var = "file") |> # putting the rownames into a new column called file
+  mutate(file = str_remove(file, "^X"),  # Remove leading 'X'
+         line = str_extract(file, "(?<=\\.txt)\\.\\d+")) |>   # Extract number after .txt
+  mutate(file = str_remove(file, "\\.\\d+$")) |> 
+  rename(dugin_supremacist = '1') |> # looking at first topic
+  top_n(20, dugin_supremacist) |> 
+  arrange(desc(dugin_supremacist)) |>  
+  select(file, line, dugin_supremacist) 
+
+
+```
+
+```{r}
+
+#add categories
+
+vizDataFrame <- vizDataFrame %>% 
+  mutate(category = case_when(
+    str_detect(variable, "white group report state media also supremacist year includ parti") ~ "dugin_supremacist",
+    str_detect(variable, "russian ukrain dugin ukrainian russia kill said moscow attack dugina") ~ "dugina_assasination",
+    str_detect(variable, "russia ukrain war will russian putin state countri world power") ~ "russia_ukraine",
+    str_detect(variable, "peopl trump think know say like right just now said") ~ "donald_trump",
+    str_detect(variable, "dugin russian putin russia polit eurasian aleksandr idea nation soviet") ~ "dugin_ideas",
+    str_detect(variable, "world polit liber cultur nation state human western dugin one") ~ "world_politics",
+    ))
+
+
+```
+
+# Fact Check and Validate Topics
+
+Topic 1: dugin_supremacist "white group report state media also supremacist year includ parti" 
+Topic 2: dugina_assasination "russian ukrain dugin ukrainian russia kill said moscow attack dugina" 
+Topic 3: russia_ukraine "russia ukrain war will russian putin state countri world power" 
+Topic 4: donald_trump "peopl trump think know say like right just now said" 
+Topic 5: dugin_ideas "dugin russian putin russia polit eurasian aleksandr idea nation soviet" 
+Topic 6: world_politics "world polit liber cultur nation state human western dugin one"
+
+### for dugina_assasination
+
+```{r}
+theta2 <- as.data.frame(theta)
+
+dugina_assasination <- theta2 %>% 
+  #renaming for a general topic
+  rename(dugina_assasination = '1') %>% 
+  top_n(20, dugina_assasination) %>%
+  arrange(desc(dugina_assasination)) %>% 
+  select(dugina_assasination)
+
+# Apply rownames_to_column
+dugina_assasination <- tibble::rownames_to_column(dugina_assasination, "story_id") 
+
+dugina_assasination$story_id <- gsub("X", "", dugina_assasination$story_id)
+
+head(dugina_assasination$story_id, 20)
+#Checks out
+
+
+```
+
+
+### for russia_ukraine
+
+```{r}
+theta2 <- as.data.frame(theta)
+
+russia_ukraine <- theta2 %>% 
+  #renaming for a general topic
+  rename(russia_ukraine = '4') %>% 
+  top_n(20, russia_ukraine) %>%
+  arrange(desc(russia_ukraine)) %>% 
+  select(russia_ukraine)
+
+# Apply rownames_to_column
+russia_ukraine  <- tibble::rownames_to_column(russia_ukraine, "story_id") 
+
+russia_ukraine$story_id <- gsub("X", "", russia_ukraine$story_id)
+
+head(russia_ukraine$story_id, 20)
+#Checks out
+
+```
+
+### for donald_trump
+```{r}
+theta2 <- as.data.frame(theta)
+
+donald_trump <- theta2 %>% 
+  #renaming for a general topic
+  rename(donald_trump = '3') %>% 
+  top_n(20, donald_trump) %>%
+  arrange(desc(donald_trump)) %>% 
+  select(donald_trump)
+
+# Apply rownames_to_column
+donald_trump  <- tibble::rownames_to_column(donald_trump, "story_id") 
+
+donald_trump$story_id <- gsub("X", "", donald_trump$story_id)
+
+head(donald_trump$story_id, 20)
+#Checks out 
+#main theme is defense_documents
+
+```
+
+#### for dugin_ideas
+
+```{r}
+theta2 <- as.data.frame(theta)
+
+dugin_ideas<- theta2 %>% 
+  #renaming for a general topic
+  rename(dugin_ideas = '2') %>% 
+  top_n(20, dugin_ideas) %>%
+  arrange(desc(dugin_ideas)) %>% 
+  select(dugin_ideas)
+
+# Apply rownames_to_column
+dugin_ideas <- tibble::rownames_to_column(dugin_ideas, "story_id") 
+
+dugin_ideas$story_id <- gsub("X", "", dugin_ideas$story_id)
+
+#Checks out 
+
+
+```
+
+#### for world_politics
+
+```{r}
+theta2 <- as.data.frame(theta)
+
+world_politics<- theta2 %>% 
+  #renaming for a general topic
+  rename(world_politics = '2') %>% 
+  top_n(20, world_politics) %>%
+  arrange(desc(world_politics)) %>% 
+  select(world_politics)
+
+# Apply rownames_to_column
+world_politics <- tibble::rownames_to_column(world_politics, "story_id") 
+
+world_politics$story_id <- gsub("X", "", world_politics$story_id)
+
+#Checks out 
+
+
+```
+
+#Figure 15: dugin_topics_11/11
+
+```{r}
+# plot topic proportions per year as bar plot
+ggplot(vizDataFrame, aes(x=year, y=value, fill=category)) + 
+  geom_bar(stat = "identity") + ylab("proportion") + 
+  scale_fill_manual(values = paste0(alphabet(20), "FF"), name = "year") + 
+  theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
+   scale_fill_manual(values=c("#9933FF",
+                              "#33FFFF",
+                              "red",
+                              "yellow",
+                              "darkblue",
+                              "green"))+
+   #                           "blue"))+ 
+   #                           #"pink",
+   #                           #"gray",
+   #                           #"orange")) +
+  labs(title = "Common Narratives in Dugin Coverage",
+       subtitle = "Six probable topics in Dugin Coverage. n=425",
+       caption = "Aggregate mean topic proportions per year Graphic by Daria Davydova, 11-11-2026")
+
+```
+
+
+#Memo
+
+Rob, I applied the code to my dataset, and although it worked properly, the results aren't useful for my research. The model picked 6 topics with the following sets of words:
+* «russia russian said state putin war one polit peopl will»
+* «ukrain ua-sa council defens secur nation aleksandr sanction restrict impos»
+* «nation design special ofac ukraine-eo name section list program document»
+* «ukrain ua-sa secur defens council nation aleksandr tereshchenko kazakov shcherbinin» 
+* «ukrain secur nation council defens ua-sa aleksandr part ca-sema russia»
+* «secur defens ukrain council nation ua-sa aleksandr samvel smirnov manukian»
+Obviously, all these topics are focused on the war in Ukraine and the Russian-Ukrainian conflict before 2022. Additionally, the model distinguished a number of first and last names, most of which appear in the articles’ bylines. There are also some tags used by media outlets for special news topics - for example, “ua-sa”. So these findings don’t add any value to our understanding of the dataset. By the way, I faced the same issue working on keywords and bigrams for this dataset.
+I hope the issue stems from the dataset's characteristics rather than an error on my part. The topics the model proposed are not particularly informative for my research. They repeatedly mention Putin, Russia, and Ukraine, and never mention Dugin, even though his name was in my search query. I think that's because most of the articles are news pieces about the war in Ukraine or the events leading up to it. In most articles, Dugin isn't a main topic; instead, he is mentioned in passing in connection with this or that topic: the Kremlin's agenda, Russian nationalism, or Putin's supporters in the war in Ukraine. Only several dozen articles are focused on Dugin specifically. This imbalance doesn’t allow R to distinguish Dugin from other, more prominent topics.
+Although it failed in my research, I think this code could be useful with another type of dataset. Or, as another option, it might be useful to clean the dataset more thoroughly by excluding reporters’ names and editorial tags, or to collect a different dataset of articles mainly focused on Dugin. Please let me know what you think about it.
+
+
+
+#Putin's Brain by Year
+```{r}
+putin_brain_by_year <- dugin_modeling |>
+  filter(!is.na(published_date), !is.na(filename)) |>
+  mutate(
+    year = year(published_date),
+    hit = str_detect(
+      sentence,
+      regex("\\bputin\\s*['’‘ʼ]\\s*s\\s+brain\\b", ignore_case = TRUE)
+    )
+  ) |>
+  group_by(year, filename) |>
+  summarise(uses_label = any(hit, na.rm = TRUE), .groups = "drop") |>
+  group_by(year) |>
+  summarise(
+    total_articles = n(),
+    articles_with_label = sum(uses_label),
+    .groups = "drop"
+  ) |>
+  arrange(year)
+```
+
+```{r}
+write.csv(putin_brain_by_year, "putin_brain_by_year.csv")
+```
+
+

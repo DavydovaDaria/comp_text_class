@@ -1,0 +1,701 @@
+---
+title: "dugin_codebook"
+output: html_document
+date: "2026-12-5"
+---
+
+```{r}
+#install.packages("tidyverse")
+#install.packages("tidytext")
+#install.packages("janitor")
+#install.packages("readtext")
+#install.packages("quanteda")
+#install.packages("rio")
+#install.packages("striprtf")
+#install.packages("sentimentr")
+#install.packages("lexicon")
+
+library(tidyverse)
+library(tidytext) 
+library(janitor)
+library(quanteda)
+library(readtext)
+library(rio)
+library(janitor)
+library(striprtf)
+library(sentimentr)
+library(lexicon)
+```
+
+#Research questions
+#RQ1: How have the U.S. media outlets portrayed Aleksandr Dugin and his ideas?  
+#RQ2: Did these portrayals change over time?
+
+#Codebook:
+#RQ1: Keywords. Frequent labels and descriptions: "putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard". Sentiment range. Bigrams.
+#RQ2: Separate time periods: Before the Crimea annexation in 03-2014 (01/2014-02/2014), The Crimea annexation and the War in Donbas until Minsk Agreements (03/2014-02/2015), the War in Donbas after Minsk Agreements (03/2015-01/2022), The Full-scale invasion of Ukraine (02/2022-12/2024). 
+
+#Now, that I see the first period (01/2014-02/2014) is too short, I'm thinking of collecting an earlier dataset - starting in 2013, not in 2014. I can do it in the next iteration.
+
+# It might be also useful to separate a short period of 08/2022-09/2022, when the philosopher's daughter Darya Dugina was assassinated in a car explosion. In the day of murder and next several weeks after Dugin attracted a lot of media attention. However, the majority of the articles were referencing him as a father of the killed women, just fluently mentioning Dugin's ideology and influence.
+
+# After separating time periods, I'll analyze Frequent labels and descriptions, Sentiment range, and Bigrams for each particular period.
+
+#Clean names
+```{r}
+dugin <- read_csv("articles_df.csv") |> 
+  clean_names()
+```
+
+# Polarized Terms and Putin
+```{r}
+dugin <- dugin |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+```
+
+
+## Content analysis
+```{r}
+dugin |> 
+  count(category)
+
+```
+
+```{r}
+# Create a corpus using the 'sentence' column as the text field
+my_corpus <- corpus(dugin, text_field = "sentence") # build a new corpus from the texts
+head(my_corpus)
+
+```
+
+## kwic
+```{r}
+
+# Tokenize the corpus
+my_tokens <- tokens(my_corpus)
+
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test <- kwic(my_tokens, pattern = "fascist", valuetype = "regex") %>% 
+  as.data.frame()
+
+quanteda_test2 <- kwic(my_tokens, phrase(c("putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard")), window = 50, valuetype = "regex") %>% as.data.frame() 
+
+write.csv(quanteda_test, "quanteda_test.csv")
+
+```
+
+# Sentiment Tracker
+```{r}
+dug_sentiment <- dugin %>%
+  select(sentence, x1) |>
+    get_sentences() %>%
+  sentiment_by(by = c("x1")) # Summarizes back to row/document level if desired
+```
+
+#Put the Dugin scores in context
+```{r}
+print(paste0("From this exercise, the most positive sentence in Dugin's coverage was scored at ", max(dug_sentiment$ave_sentiment), " while the most negative was scored at ", min(dug_sentiment$ave_sentiment),". For context, the median value was ", median(dug_sentiment$ave_sentiment)," while the standard deviation was scored at ", 
+stats::sd(dug_sentiment$ave_sentiment),"."))
+```
+
+# What are the most negative and positive sentences?
+
+```{r}
+detailed_sentences <- dugin %>%
+  select(sentence) |> 
+  get_sentences() %>%
+  sentiment()
+```
+
+#The most negative sentence
+```{r}
+detailed_sentences$sentence[711]
+```
+
+#The most positive sentence
+```{r}
+detailed_sentences$sentence[94450]
+```
+
+# Word Frequencies
+
+# Tokenize the  column
+```{r}
+dugin_token <- dugin %>%
+   unnest_tokens(word, sentence)
+```
+
+#profanity
+```{r message=FALSE, warning=FALSE}
+dugin_profanity <- dugin %>%
+  get_sentences() %>%
+  profanity_by(by = c("sentence"))
+```
+
+#What is the most profane sentence?
+```{r}
+dugin_profanity$sentence[3569]
+```
+
+#RQ2
+#### Categorize periods
+#Rob, I was staring at this code for a good half an hour - it didn't work properly, putting all the articles into one “Full-Scale Invasion of Ukraine” category. I compared every single detail with the original code from your example and didn't find any difference, except that you have years and I have full dates. Then, losing my last hope of patching it up, I asked my friend ChatGPT, and they suggested that I add quotes around my dates. And it worked! GPT explained that without quotes, R was treating the dates as subtraction expressions, which wasn't what I intended.
+
+```{r}
+dugin_periods <- dugin %>% 
+  mutate(period = case_when(
+        published_date <= "2015-02-28" ~ "The Crimea Annexation, the War in Donbas begins",
+        published_date >= "2015-03-01" & published_date <= "2022-02-23" ~ "The War in Donbas after 2015",
+        published_date >= "2022-08-20" & published_date <= "2022-09-30" ~ "Darya Dugina’s Assassination",
+        published_date >= "2022-02-24" ~ "The Full-Scale Invasion of Ukraine",
+         ))
+```
+
+```{r}
+dugin_periods |> 
+  count(period)
+```
+
+# Visualize by Period
+
+```{r}
+dugin_periods |> 
+  distinct(filename, .keep_all = TRUE) |> 
+  count(period) |> 
+  ggplot(aes(x = period, y = n, fill=n)) +
+  ylab("Count of articles by period") +
+  xlab("") +
+  geom_col() +
+  scale_x_discrete( #added this line with ChatGPT
+    labels = function(x) stringr::str_wrap(x, width = 20)
+  ) +
+  labs(title = "Periodical Grouping of Articles Covering Aleksandr Dugin",
+       subtitle = "Articles Published by the U.S. Media Outlets",
+       caption = "N=425 articles. Graphic by Daria Davydova, 10/24/2026")
+
+
+```
+
+# Content break up into  periods
+```{r}
+first <- dugin_periods |> 
+  filter(period == "The Crimea Annexation, the War in Donbas begins")
+```
+
+```{r}
+second <- dugin_periods |> 
+  filter(period == "The War in Donbas after 2015")
+```
+
+```{r}
+third <- dugin_periods |> 
+  filter(period == "The Full-Scale Invasion of Ukraine")
+```
+
+```{r}
+fourth <- dugin_periods |> 
+  filter(period == "Darya Dugina’s Assassination")
+```
+
+# The Crimea Annexation, the War in Donbas Begins  (03/2014-02/2015)
+
+# Polarized Terms and Putin
+```{r}
+dugin_1 <- first |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+```
+
+
+## Content analysis
+```{r}
+dugin_1 |> 
+  count(category)
+
+```
+
+```{r}
+# Create a corpus using the 'sentence' column as the text field
+my_corpus_1 <- corpus(dugin_1, text_field = "sentence") # build a new corpus from the texts
+head(my_corpus_1)
+
+```
+
+## kwic
+```{r}
+
+# Tokenize the corpus
+my_tokens_1 <- tokens(my_corpus_1)
+
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test_1 <- kwic(my_tokens_1, pattern = "fascist", valuetype = "regex") %>% 
+  as.data.frame()
+
+quanteda_test2_1 <- kwic(my_tokens_1, phrase(c("putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard")), window = 50, valuetype = "regex") %>% as.data.frame() 
+
+write.csv(quanteda_test_1, "quanteda_test_1.csv")
+
+```
+
+# Sentiment Tracker
+```{r}
+dug_sentiment_1 <- dugin_1 %>%
+  select(sentence, x1) |>
+    get_sentences() %>%
+  sentiment_by(by = c("x1")) # Summarizes back to row/document level if desired
+```
+
+#Put the Dugin scores in context
+```{r}
+print(paste0("From this period, the most positive sentence in Dugin's coverage was scored at ", max(dug_sentiment_1$ave_sentiment), " while the most negative was scored at ", min(dug_sentiment_1$ave_sentiment),". For context, the median value was ", median(dug_sentiment_1$ave_sentiment)," while the standard deviation was scored at ", 
+stats::sd(dug_sentiment_1$ave_sentiment),"."))
+```
+
+# What are the most negative and positive sentences?
+
+```{r}
+detailed_sentences_1 <- dugin_1 %>%
+  select(sentence) |> 
+  get_sentences() %>%
+  sentiment()
+```
+
+#The most negative sentence
+```{r}
+detailed_sentences_1$sentence[2217]
+```
+
+#The most positive sentence
+```{r}
+detailed_sentences_1$sentence[867]
+```
+
+# Word Frequencies
+
+# Tokenize the  column
+```{r}
+dugin_token_1 <- dugin_1 %>%
+   unnest_tokens(word, sentence)
+```
+
+#Remove stopwords and count the words
+```{r}
+stories_tokenized_1 <- dugin_token_1 %>%
+  anti_join(stop_words, by = c("word" = "word")) %>%
+  filter(word != "temp_file") %>%
+  filter(word != "stories_corpus") %>%
+  filter(!grepl('[0-9]', word))
+```
+
+```{r}
+story_word <- stories_tokenized_1 %>%
+  count(word, sort=TRUE)
+
+head(story_word)
+```
+
+# Create Bigrams
+```{r} 
+bigrams_1 <- dugin_1 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+```
+
+#Filter out stop words.
+```{r} 
+bigrams1_1 <- bigrams_1 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_1 <- bigrams1_1 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_1, 100)
+```
+
+# The War in Donbas after Minsk Agreements (03/2015-01/2022)
+
+# Polarized Terms and Putin
+```{r}
+dugin_2 <- second |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+```
+
+
+## Content analysis
+```{r}
+dugin_2 |> 
+  count(category)
+
+```
+
+```{r}
+# Create a corpus using the 'sentence' column as the text field
+my_corpus_2 <- corpus(dugin_2, text_field = "sentence") # build a new corpus from the texts
+head(my_corpus_2)
+
+```
+
+## kwic
+```{r}
+
+# Tokenize the corpus
+my_tokens_2 <- tokens(my_corpus_2)
+
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test_2 <- kwic(my_tokens_2, pattern = "fascist", valuetype = "regex") %>% 
+  as.data.frame()
+
+quanteda_test2_2 <- kwic(my_tokens_2, phrase(c("putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard")), window = 50, valuetype = "regex") %>% as.data.frame() 
+
+write.csv(quanteda_test_2, "quanteda_test_2.csv")
+
+```
+
+# Sentiment Tracker
+```{r}
+dug_sentiment_2 <- dugin_2 %>%
+  select(sentence, x1) |>
+    get_sentences() %>%
+  sentiment_by(by = c("x1")) # Summarizes back to row/document level if desired
+```
+
+#Put the Dugin scores in context
+```{r}
+print(paste0("From this period, the most positive sentence in Dugin's coverage was scored at ", max(dug_sentiment_2$ave_sentiment), " while the most negative was scored at ", min(dug_sentiment_2$ave_sentiment),". For context, the median value was ", median(dug_sentiment_2$ave_sentiment)," while the standard deviation was scored at ", 
+stats::sd(dug_sentiment_2$ave_sentiment),"."))
+```
+
+# What are the most negative and positive sentences?
+
+```{r}
+detailed_sentences_2 <- dugin_2 %>%
+  select(sentence) |> 
+  get_sentences() %>%
+  sentiment()
+```
+
+#The most negative sentence
+```{r}
+detailed_sentences_2$sentence[6664]
+```
+
+#The most positive sentence
+```{r}
+detailed_sentences_2$sentence[2910]
+```
+
+# Word Frequencies
+
+# Tokenize the  column
+```{r}
+dugin_token_2 <- dugin_2 %>%
+   unnest_tokens(word, sentence)
+```
+
+#Remove stopwords and count the words
+```{r}
+stories_tokenized_2 <- dugin_token_2 %>%
+  anti_join(stop_words, by = c("word" = "word")) %>%
+  filter(word != "temp_file") %>%
+  filter(word != "stories_corpus") %>%
+  filter(!grepl('[0-9]', word))
+```
+
+```{r}
+story_word <- stories_tokenized_2 %>%
+  count(word, sort=TRUE)
+
+head(story_word)
+```
+
+# Create Bigrams
+```{r} 
+bigrams_2 <- dugin_2 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+```
+
+#Filter out stop words.
+```{r} 
+bigrams1_2 <- bigrams_2 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_2 <- bigrams1_2 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_2, 100)
+```
+
+# The Full-Scale Invasion of Ukraine (02/2022-12/2024)
+
+# Polarized Terms and Putin
+```{r}
+dugin_3 <- third |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+```
+
+
+## Content analysis
+```{r}
+dugin_3 |> 
+  count(category)
+
+```
+
+```{r}
+# Create a corpus using the 'sentence' column as the text field
+my_corpus_3 <- corpus(dugin_3, text_field = "sentence") # build a new corpus from the texts
+head(my_corpus_3)
+
+```
+
+## kwic
+```{r}
+
+# Tokenize the corpus
+my_tokens_3 <- tokens(my_corpus_3)
+
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test_3 <- kwic(my_tokens_3, pattern = "fascist", valuetype = "regex") %>% 
+  as.data.frame()
+
+quanteda_test2_3 <- kwic(my_tokens_3, phrase(c("putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard")), window = 50, valuetype = "regex") %>% as.data.frame() 
+
+write.csv(quanteda_test_3, "quanteda_test_3.csv")
+
+```
+
+# Sentiment Tracker
+```{r}
+dug_sentiment_3 <- dugin_3 %>%
+  select(sentence, x1) |>
+    get_sentences() %>%
+  sentiment_by(by = c("x1")) # Summarizes back to row/document level if desired
+```
+
+#Put the Dugin scores in context
+```{r}
+print(paste0("From this period, the most positive sentence in Dugin's coverage was scored at ", max(dug_sentiment_3$ave_sentiment), " while the most negative was scored at ", min(dug_sentiment_3$ave_sentiment),". For context, the median value was ", median(dug_sentiment_3$ave_sentiment)," while the standard deviation was scored at ", 
+stats::sd(dug_sentiment_3$ave_sentiment),"."))
+```
+
+# What are the most negative and positive sentences?
+
+```{r}
+detailed_sentences_3 <- dugin_3 %>%
+  select(sentence) |> 
+  get_sentences() %>%
+  sentiment()
+```
+
+#The most negative sentence
+```{r}
+detailed_sentences_3$sentence[7910]
+```
+
+#The most positive sentence
+```{r}
+detailed_sentences_3$sentence[84655]
+```
+
+# Word Frequencies
+
+# Tokenize the  column
+```{r}
+dugin_token_3 <- dugin_3 %>%
+   unnest_tokens(word, sentence)
+```
+
+#Remove stopwords and count the words
+```{r}
+stories_tokenized_3 <- dugin_token_3 %>%
+  anti_join(stop_words, by = c("word" = "word")) %>%
+  filter(word != "temp_file") %>%
+  filter(word != "stories_corpus") %>%
+  filter(!grepl('[0-9]', word))
+```
+
+```{r}
+story_word <- stories_tokenized_3 %>%
+  count(word, sort=TRUE)
+
+head(story_word)
+```
+
+# Create Bigrams
+```{r} 
+bigrams_3 <- dugin_3 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+```
+
+#Filter out stop words.
+```{r} 
+bigrams1_3 <- bigrams_3 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_3 <- bigrams1_3 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_3, 100)
+```
+
+
+# Darya Dugina’s Assassination (08/2022-09/2022)
+
+# Polarized Terms and Putin
+```{r}
+dugin_4 <- fourth |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+```
+
+
+## Content analysis
+```{r}
+dugin_4 |> 
+  count(category)
+
+```
+
+```{r}
+# Create a corpus using the 'sentence' column as the text field
+my_corpus_4 <- corpus(dugin_4, text_field = "sentence") # build a new corpus from the texts
+head(my_corpus_4)
+
+```
+
+## kwic
+```{r}
+
+# Tokenize the corpus
+my_tokens_4 <- tokens(my_corpus_4)
+
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test_4 <- kwic(my_tokens_4, pattern = "fascist", valuetype = "regex") %>% 
+  as.data.frame()
+
+quanteda_test2_4 <- kwic(my_tokens_4, phrase(c("putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard")), window = 50, valuetype = "regex") %>% as.data.frame() 
+
+write.csv(quanteda_test_4, "quanteda_test_4.csv")
+
+```
+
+# Sentiment Tracker
+```{r}
+dug_sentiment_4 <- dugin_4 %>%
+  select(sentence, x1) |>
+    get_sentences() %>%
+  sentiment_by(by = c("x1")) # Summarizes back to row/document level if desired
+```
+
+#Put the Dugin scores in context
+```{r}
+print(paste0("From this period, the most positive sentence in Dugin's coverage was scored at ", max(dug_sentiment_3$ave_sentiment), " while the most negative was scored at ", min(dug_sentiment_3$ave_sentiment),". For context, the median value was ", median(dug_sentiment_3$ave_sentiment)," while the standard deviation was scored at ", 
+stats::sd(dug_sentiment_3$ave_sentiment),"."))
+```
+
+# What are the most negative and positive sentences?
+
+```{r}
+detailed_sentences_4 <- dugin_4 %>%
+  select(sentence) |> 
+  get_sentences() %>%
+  sentiment()
+```
+
+#The most negative sentence
+```{r}
+detailed_sentences_4$sentence[1660]
+```
+
+#The most positive sentence
+```{r}
+detailed_sentences_4$sentence[2170]
+```
+# Here and in the first period the most positive sentences look rather odd: both top-examples contain highly negative words - "cannibalism" and "suicides". How can they still be the most positive ones?
+
+
+# Word Frequencies
+
+# Tokenize the  column
+```{r}
+dugin_token_4 <- dugin_4 %>%
+   unnest_tokens(word, sentence)
+```
+
+#Remove stopwords and count the words
+```{r}
+stories_tokenized_4 <- dugin_token_4 %>%
+  anti_join(stop_words, by = c("word" = "word")) %>%
+  filter(word != "temp_file") %>%
+  filter(word != "stories_corpus") %>%
+  filter(!grepl('[0-9]', word))
+```
+
+```{r}
+story_word <- stories_tokenized_4 %>%
+  count(word, sort=TRUE)
+
+head(story_word)
+```
+
+# Create Bigrams
+```{r} 
+bigrams_4 <- dugin_4 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+```
+
+#Filter out stop words.
+```{r} 
+bigrams1_4 <- bigrams_4 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_4 <- bigrams1_4 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_4, 100)
+```
+
+# Tah-dah!
+
+
+
+
