@@ -110,7 +110,7 @@ textdata %>%
 
 ![Bigrams in Articles Mentioning Aleksandr Dugin](charts/rq1/bigrams_full.png)
 
-![Most Frequent Bigrams in Articles Mentioning Aleksandr Dugin (2013-2026), Excluding Names and Titles](charts/rq1/bigrams_nonames.png)
+![Most Frequent Bigrams in Articles Mentioning Aleksandr Dugin (2013-2026), Excluding Names and Titles](charts/rq1/bigrams_nonames2.png)
 
 ## RQ2: How Did Dugin's Portrayals by English-Language Media Outlets Change Over Time?
 
