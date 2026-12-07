@@ -11,7 +11,7 @@ format:
 
 ![Putin's Brain](images/dugin2.jpg)
 
-This study examines how the English-language media outlets have constructed Russian philosopher Aleksandr Dugin’s public image from 2013 through 2026, with particular attention to the recurring narrative of Dugin as “Putin’s brain.” Drawing on a corpus of 505 articles, the paper traces how journalists have framed Dugin’s ideology, his alleged influence on Vladimir Putin, and his connection to Russia’s foreign policy, after the annexation of Crimea in 2014 and the full-scale invasion of Ukraine in 2022.
+This study examines how the English-language media outlets have constructed Russian philosopher Aleksandr Dugin’s public image from 2013 through 2026, with particular attention to the recurring narrative of Dugin as “Putin’s brain.” Drawing on a corpus of 505 articles, the paper traces how journalists have framed Dugin’s ideology, his alleged influence on Vladimir Putin, and his connection to Russia’s foreign policy, after the annexation of Crimea in 2014 and the full-scale invasion of Ukraine in 2022. 
 
 # Aleksandr Dugin
 
