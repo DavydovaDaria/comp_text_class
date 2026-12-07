@@ -1,68 +1,42 @@
 ---
-title: "Trying to Host a GitHub Page"
+title: "JOUR698 Final Project"
 author: "Daria Davydova"
-date: "6-1-2026"
+date: "12-6-2026"
 format:
   html:
     theme: cosmo
 ---
 
-Tried again and again
+# **“Putin’s Brain”, ”Fascist”, ”Madman”: the Imperial Ideologue Aleksandr Dugin in the English-Language Media in 2013-2026**
 
-# Hosting a GitHub Page - R Cheat Sheet
+![Putin's Brain](images/dugin2.jpg)
 
-This exercise will allow you to create a basic web page which will be required for the Investigate Your Community final project option.
+This study examines how the English-language media outlets have constructed Russian philosopher Aleksandr Dugin’s public image from 2013 through 2026, with particular attention to the recurring narrative of Dugin as “Putin’s brain.” Drawing on a corpus of 505 articles, the paper traces how journalists have framed Dugin’s ideology, his alleged influence on Vladimir Putin, and his connection to Russia’s foreign policy, after the annexation of Crimea in 2014 and the full-scale invasion of Ukraine in 2022.
 
-For this exercise, you will create a page with your one paragraph story idea. You will then host it on your GitHub page.
+# Aleksandr Dugin
 
-## Styled Text
+**Aleksandr Dugin** is a Russian far-right political thinker, writer, and philosopher promoting neo-Eurasianism, the idea that Russia is a distinct civilization that should resist the liberal West and build its own imperial sphere of influence across Eurasia. Dugin’s writing argues that Russia is engaged in a historic struggle with Atlanticist powers such as the United States and its allies, and that liberal democracy is alien to Russia’s historical path.
 
-At the core, QMD files are text files, and they allow you to use a very lightweight "markup" language to style text, similar to html, but much less fussy.
+Dugin became known in the early 2000s, but he received even more visibility first after Russia’s annexation of Crimea in 2014, and later after the start of full-scale invasion of Ukraine in 2022. In that period, the press had formed a perception of Dugin as a Kremlin ideologue whose advice Vladimir Putin followed.
 
-Outside of the codeblocks (the gray sections where we write code), we can style any text using standard markdown styling.
+This research examines how the English-language media outlets have portrayed Aleksandr Dugin and his possible influence on the Kremlin between 2014 and 2022, when his visibility in the U.S. press increased significantly.
 
-This is a nice guide to styling text with markdown: [Markdown guide](https://quarto.org/docs/authoring/markdown-basics.html)
+::: {#Dugin_video}
+<iframe width="560" height="315" src="https://www.youtube.com/embed/iKAO5J9IYzE" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
 
-We can create headings similar to html's h1 to h6 with hashtags.
+</iframe>
+:::
 
-##### This is an h5
+<iframe title="Countries Represented in the Collection of Articles Mentioning Aleksandr Dugin (2013–2026)" aria-label="Choropleth map" id="datawrapper-chart-V3DbS" src="https://datawrapper.dwcdn.net/V3DbS/4/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="436" data-external="1">
 
-We can create links, like this: [google](https://google.com)
+</iframe>
 
-We can **bold** or *italic* text.
-
-We can create bulleted lists.
-
--   bullet one
--   bullet two
--   bullet three
-
-## Code blocks
-
-We can also add special code inside of code blocks -- the gray sections where we write code -- that control how they render in our html document. These output options let us do things like:
-
--   Show or hide the code when we render our html document (echo: true or false)
--   Prevent the code from actually running when we render our html document (eval: true or false)
--   Hide warnings from outputing when we render our html document (warning: true or false)
-
-There's a [full guide here](https://quarto.org/docs/computations/execution-options.html#output-options).
-
-The code below, for example, will output the text inside the print statement when rendered to html, but the actual code -- the print() function -- will be hidden.
-
-## Create your website
-
-In place of these instructions, you will paste your project one paragraph story idea into this document and any code you've developed so far.
-
-You will need to load libraries and data because rendering a page requires a full R session to execute on the code.
-
-First, create H1 headers
-
-**For example:**
-
-# Income and Vacancies of Baltimore Neighborhoods 2020
-
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
 
 ```{r}
+#| include: false #asked GPT
 #install.packages("tidyverse")
 #install.packages("tidytext")
 #install.packages("janitor")
@@ -72,9 +46,10 @@ First, create H1 headers
 #install.packages("striprtf")
 #install.packages("sentimentr")
 #install.packages("lexicon")
+#install.packages("ggplot2")
 
 library(tidyverse)
-library(tidytext) 
+library(tidytext)
 library(janitor)
 library(quanteda)
 library(readtext)
@@ -83,35 +58,17 @@ library(janitor)
 library(striprtf)
 library(sentimentr)
 library(lexicon)
+library(ggplot2)
 ```
 
-#Clean names
 ```{r}
+#| include: false
 dugin <- read_csv("articles_df.csv") |> 
   clean_names()
 ```
 
-# Polarized Terms and Putin
 ```{r}
-dugin <- dugin |> 
-  mutate(
-    # Check each condition independently
-    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
-    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
-  ) %>%
-  # Combine non-NA terms into a single string separated by commas
-  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
-```
-
-
-## Content analysis
-```{r}
-dugin |> 
-  count(category)
-
-```
-
-```{r}
+#| include: false #asked GPT
 textdata <- dugin %>% 
   select(filename, sentence, published_date, word_count) %>% 
   as.data.frame() %>% 
@@ -119,16 +76,12 @@ textdata <- dugin %>%
   mutate(year = year(published_date))
 ```
 
-## Looking at wealth inequality in Charm City
-
-```{r eval=FALSE, include=TRUE}
-
-# You will write your code in chunks but not execute the data. Use {r eval=FALSE, include=TRUE} in the header so the page will render without running the actual code.
+```{r eval=TRUE, echo=FALSE}
 textdata %>% 
   ggplot(aes(x=year)) +
-  geom_point(aes(y=word_count), stroke=5, color = "#FB8AE3") +
+  geom_point(aes(y=word_count), stroke=5, color = "#b5270f") +
   scale_y_continuous(
-    name = "Word count", limits=c(0, 16000))+
+    name = "Word count", limits=c(0, 13000))+
   #scale_y_continuous(labels = scales::percent) +
   labs(
     title = "Dugin Coverage by Word Count",
@@ -137,91 +90,59 @@ textdata %>%
   )
 ```
 
-## Set up for hosting
+# Research questions
 
--   Create a new folder in your repository called "docs" (if one isn't there already)
--   Rename this document as "index.qmd"
--   Move "index.qmd" into the "docs" folder
+*- RQ1: How have the English-language media outlets portrayed Aleksandr Dugin and his ideas in 2013-2026?*
 
-## Render this document as an html page
+*- RQ2: How did these portrayals change over time?*
 
--   Make sure this document is named "index.qmd" and is in the "docs" folder
--   Click Render button. It will create an html version of this page, called "index.html"
--   Use GitHub Desktop to push your files to your your github repository on the web.
--   Access the URL from your Github repository.
+# Findings
 
-## Host html on GitHub
+## RQ1: How Have the English-Language Media Outlets Portrayed Aleksandr Dugin And His Ideas in 2013-2026?
 
--   Go to your github repository on the web, such as https://github.com/djnf-data-2026/casey-mann
--   Click on Settings on the top right.
--   Scroll down to the Pages section of Settings.
--   Change the Branch to /docs and click save.
+![How Media Outlets Described Aleksandr Dugin](charts/rq1/descriptions.png)
 
-#### To see your file hosted:
+![Most Positive and Most Negative Sentences Mentioning Aleksandr Dugin](charts/rq1/putins_brain.png)
 
--   Back to your GitHub repo on the web: such as https://github.com/djnf-data-2026/casey-mann
--   Click on Settings, then Pages
--   Under GitHub Pages, you should see "Your site is live at https://djnf-data-2026.github.io/casey-mann/"
--   Click that URL
--   If it works, email it to robwells\@umd.edu
+![Most Positive and Most Negative Sentences Mentioning Aleksandr Dugin](charts/rq1/sentiment_black.png)
 
-## REVEL IN YOUR NERD POWERS
+![Most Profane Sentences Mentioning Aleksandr Dugin](charts/rq1/profane_dark.png)
 
-# Part 2: Embedding Images
+![Bigrams in Articles Mentioning Aleksandr Dugin](charts/rq1/bigrams_full.png)
 
--   create a folder in your repository's main branch, call it images
+![Most Frequent Bigrams in Articles Mentioning Aleksandr Dugin (2013-2026), Excluding Names and Titles](charts/rq1/bigrams_nonames.png)
 
--   find any .jpeg, .jpg or .png file and insert it into that folder.
+## RQ2: How Did Dugin's Portrayals by English-Language Media Outlets Change Over Time?
 
--   In a QMD file, display the image as follows:
+![Periodical Grouping of Articles Covering Aleksandr Dugin](charts/rq2/dugin_periods.png)
 
-Aleksandr Dugin
-\#![Aleksandr Dugin](images/dugin1.jpg)
+## **Word Clouds by Period**
 
-Putin's Brain
-\#![Putin's Brain](images/dugin2.jpg)
+**Before The Crimea Annexation and The Donbas War ![Before The Crimea Annexation and The Donbas War](charts/rq2/wordcloud_1.svg)**
 
-A more advanced technique controlling the width and height
+**The Crimea Annexation and the Beginning of the Donbas War![The Crimea Annexation and the Beginning of the Donbas War](charts/rq2/wordcloud_2.svg)**
 
-Kremlin Ideologist
-\#![Kremlin Ideologist](images/dugin3.jpg){width="100%"}
+**The Donbas War since 2015![The Donbas War since 2015](charts/rq2/wordcloud_3.svg)**
 
-### Embedding code
+**Beginning of the Full-Scale Invasion of Ukraine![Beginning of the Full-Scale Invasion of Ukraine](charts/rq2/wordcloud_4.svg)**
 
-From a **Datawrapper**
+**Darya Dugina's Assassination![Darya Dugina's Assassination](charts/rq2/wordcloud_5.svg)**
 
-<iframe title="Mentions of civilian casualties in state-aligned media" aria-label="Map" id="datawrapper-chart-z4bny" src="https://datawrapper.dwcdn.net/Rd4sm/1/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="500" data-external="1"> 
+**The Full-Scale Invasion of Ukraine: Main Phase![The Full-Scale Invasion of Ukraine: Main Phase](charts/rq2/wordcloud_6.svg)**
 
-</iframe>
+## **Most Frequent Bigrams by Period** 
 
-```{=html}
-<script type="text/javascript">!function(){"use strict";window.addEventListener("message",(function(a){if(void 0!==a.data["datawrapper-height"]){var e=document.querySelectorAll("iframe");for(var t in a.data["datawrapper-height"])for(var r=0;r<e.length;r++)if(e[r].contentWindow===a.source){var i=a.data["datawrapper-height"][t]+"px";e[r].style.height=i}}}))}();
-</script>
-```
+![Before The Crimea Annexation and The Donbas War](charts/rq2/bigrams1.png)
 
-## Embedding video
+![The Crimea Annexation and the Beginning of the Donbas War](charts/rq2/bigrams2.png)
 
-### Deep Nerd Video
+![The Donbas War since 2015](charts/rq2/bigrams3.png)
 
-::: {#first_steps}
-<iframe width="560" height="315" src="https://www.youtube.com/embed/MBCOjnbMFBE" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+![Beginning of the Full-Scale Invasion of Ukraine](charts/rq2/bigrams4.png)
 
-</iframe>
-:::
+![Darya Dugina's Assassination](charts/rq2/bigrams5.png)
 
-::: {#second_steps}
-### Dugin: Europe could turn into fascist dictatorship to wage war against Russia
-
-<iframe width="560" height="315" src="https://www.youtube.com/embed/iKAO5J9IYzE" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
-
-</iframe>
-:::
-
-**Now replace these two videos with something you selected.**
-
-The embed code is in the video share feature
-
-## Instructions to embed a gif
+![The Full-Scale Invasion of Ukraine: Main Phase](charts/rq2/bigrams6.png)
 
 ```{r text_to_columns.gif, out.width="100%", echo=FALSE}
 ### Embed a GIF
@@ -230,6 +151,8 @@ if (knitr::is_html_output()) knitr::include_graphics("images/dugin.gif")
 
 ```
 
-This is a very basic starter but it will get you to the finish line on Saturday. Good luck!
+</iframe>
+
+:::
 
 --30--
