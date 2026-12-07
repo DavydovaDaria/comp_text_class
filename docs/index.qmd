@@ -27,9 +27,8 @@ This research examines how the English-language media outlets have portrayed Ale
 </iframe>
 :::
 
-<iframe title="Countries Represented in the Collection of Articles Mentioning Aleksandr Dugin (2013–2026)" aria-label="Choropleth map" id="datawrapper-chart-V3DbS" src="https://datawrapper.dwcdn.net/V3DbS/4/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="436" data-external="1">
+For this research, we selected articles with at least three references to Dugin (n = 505). This allowed us to collect a more focused dataset, primarily on Dugin, his ideology, and his influence on Kremlin politics. Most articles contained under 5,000 words, while about 20% were long reads of up to 17,000 words.
 
-</iframe>
 
 ```{=html}
 <script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
@@ -89,6 +88,16 @@ textdata %>%
     caption = "source: Nexis Uni Data - By: Daria Davydova"
   )
 ```
+
+# Countries Represented in the Collection
+
+More than a third (n = 130) of the articles were published by U.S. media outlets. The United Kingdom ranked second (n = 89), and Mexico ranked third (n = 44). The rest of the articles were published in about 40 other countries in North America, Europe, Asia, Africa, and Australia. These proportions show how much attention media outlets in different countries gave Dugin and Russian foreign policy within our dataset. We would expect Ukraine to rank higher, since Dugin frequently discusses this country in the context of Russian politics. However, the dataset contains only one article from a Ukrainian outlet. This may be because Nexis Uni, the platform where we collected the dataset, has limited coverage of Ukrainian media outlets. Another possible reason is that most Ukrainian media outlets publish in Ukrainian or Russian. If the dataset was limited to English-language articles, the small number of English-language outlets based in Ukraine may also help explain why so few articles from Ukraine were included. Few English-language publications are based in Ukraine, and their capacity to cover Russian traditionalist ideology is limited.
+
+
+<iframe title="Countries Represented in the Collection of Articles Mentioning Aleksandr Dugin (2013–2026)" aria-label="Choropleth map" id="datawrapper-chart-V3DbS" src="https://datawrapper.dwcdn.net/V3DbS/4/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="436" data-external="1">
+
+</iframe>
+
 
 # Research questions
 
