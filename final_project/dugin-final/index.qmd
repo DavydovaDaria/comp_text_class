@@ -1,0 +1,158 @@
+---
+title: "JOUR698 Final Project"
+author: "Daria Davydova"
+date: "12-6-2026"
+format:
+  html:
+    theme: cosmo
+---
+
+# **“Putin’s Brain”, ”Fascist”, ”Madman”: the Imperial Ideologue Aleksandr Dugin in the English-Language Media in 2013-2026**
+
+![Putin's Brain](images/dugin2.jpg)
+
+This study examines how the English-language media outlets have constructed Russian philosopher Aleksandr Dugin’s public image from 2013 through 2026, with particular attention to the recurring narrative of Dugin as “Putin’s brain.” Drawing on a corpus of 505 articles, the paper traces how journalists have framed Dugin’s ideology, his alleged influence on Vladimir Putin, and his connection to Russia’s foreign policy, after the annexation of Crimea in 2014 and the full-scale invasion of Ukraine in 2022.
+
+# Aleksandr Dugin
+
+**Aleksandr Dugin** is a Russian far-right political thinker, writer, and philosopher promoting neo-Eurasianism, the idea that Russia is a distinct civilization that should resist the liberal West and build its own imperial sphere of influence across Eurasia. Dugin’s writing argues that Russia is engaged in a historic struggle with Atlanticist powers such as the United States and its allies, and that liberal democracy is alien to Russia’s historical path.
+
+Dugin became known in the early 2000s, but he received even more visibility first after Russia’s annexation of Crimea in 2014, and later after the start of full-scale invasion of Ukraine in 2022. In that period, the press had formed a perception of Dugin as a Kremlin ideologue whose advice Vladimir Putin followed.
+
+This research examines how the English-language media outlets have portrayed Aleksandr Dugin and his possible influence on the Kremlin between 2014 and 2022, when his visibility in the U.S. press increased significantly.
+
+::: {#Dugin_video}
+<iframe width="560" height="315" src="https://www.youtube.com/embed/iKAO5J9IYzE" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+
+</iframe>
+:::
+
+<iframe title="Countries Represented in the Collection of Articles Mentioning Aleksandr Dugin (2013–2026)" aria-label="Choropleth map" id="datawrapper-chart-V3DbS" src="https://datawrapper.dwcdn.net/V3DbS/4/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="436" data-external="1">
+
+</iframe>
+
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
+
+```{r}
+#| include: false #asked GPT
+#install.packages("tidyverse")
+#install.packages("tidytext")
+#install.packages("janitor")
+#install.packages("readtext")
+#install.packages("quanteda")
+#install.packages("rio")
+#install.packages("striprtf")
+#install.packages("sentimentr")
+#install.packages("lexicon")
+#install.packages("ggplot2")
+
+library(tidyverse)
+library(tidytext)
+library(janitor)
+library(quanteda)
+library(readtext)
+library(rio)
+library(janitor)
+library(striprtf)
+library(sentimentr)
+library(lexicon)
+library(ggplot2)
+```
+
+```{r}
+#| include: false
+dugin <- read_csv("articles_df.csv") |> 
+  clean_names()
+```
+
+```{r}
+#| include: false #asked GPT
+textdata <- dugin %>% 
+  select(filename, sentence, published_date, word_count) %>% 
+  as.data.frame() %>% 
+  rename(doc_id = filename, text= sentence) %>%
+  mutate(year = year(published_date))
+```
+
+```{r eval=TRUE, echo=FALSE}
+textdata %>% 
+  ggplot(aes(x=year)) +
+  geom_point(aes(y=word_count), stroke=5, color = "#b5270f") +
+  scale_y_continuous(
+    name = "Word count", limits=c(0, 13000))+
+  #scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Dugin Coverage by Word Count",
+    x = "Year",
+    caption = "source: Nexis Uni Data - By: Daria Davydova"
+  )
+```
+
+# Research questions
+
+*- RQ1: How have the English-language media outlets portrayed Aleksandr Dugin and his ideas in 2013-2026?*
+
+*- RQ2: How did these portrayals change over time?*
+
+# Findings
+
+## RQ1: How Have the English-Language Media Outlets Portrayed Aleksandr Dugin And His Ideas in 2013-2026?
+
+![How Media Outlets Described Aleksandr Dugin](charts/rq1/descriptions.png)
+
+![Most Positive and Most Negative Sentences Mentioning Aleksandr Dugin](charts/rq1/putins_brain.png)
+
+![Most Positive and Most Negative Sentences Mentioning Aleksandr Dugin](charts/rq1/sentiment_black.png)
+
+![Most Profane Sentences Mentioning Aleksandr Dugin](charts/rq1/profane_dark.png)
+
+![Bigrams in Articles Mentioning Aleksandr Dugin](charts/rq1/bigrams_full.png)
+
+![Most Frequent Bigrams in Articles Mentioning Aleksandr Dugin (2013-2026), Excluding Names and Titles](charts/rq1/bigrams_nonames.png)
+
+## RQ2: How Did Dugin's Portrayals by English-Language Media Outlets Change Over Time?
+
+![Periodical Grouping of Articles Covering Aleksandr Dugin](charts/rq2/dugin_periods.png)
+
+## **Word Clouds by Period**
+
+**Before The Crimea Annexation and The Donbas War ![Before The Crimea Annexation and The Donbas War](charts/rq2/wordcloud_1.svg)**
+
+**The Crimea Annexation and the Beginning of the Donbas War![The Crimea Annexation and the Beginning of the Donbas War](charts/rq2/wordcloud_2.svg)**
+
+**The Donbas War since 2015![The Donbas War since 2015](charts/rq2/wordcloud_3.svg)**
+
+**Beginning of the Full-Scale Invasion of Ukraine![Beginning of the Full-Scale Invasion of Ukraine](charts/rq2/wordcloud_4.svg)**
+
+**Darya Dugina's Assassination![Darya Dugina's Assassination](charts/rq2/wordcloud_5.svg)**
+
+**The Full-Scale Invasion of Ukraine: Main Phase![The Full-Scale Invasion of Ukraine: Main Phase](charts/rq2/wordcloud_6.svg)**
+
+## **Most Frequent Bigrams by Period**
+
+![Before The Crimea Annexation and The Donbas War](charts/rq2/bigrams1.png)
+
+![The Crimea Annexation and the Beginning of the Donbas War](charts/rq2/bigrams2.png)
+
+![The Donbas War since 2015](charts/rq2/bigrams3.png)
+
+![Beginning of the Full-Scale Invasion of Ukraine](charts/rq2/bigrams4.png)
+
+![Darya Dugina's Assassination](charts/rq2/bigrams5.png)
+
+![The Full-Scale Invasion of Ukraine: Main Phase](charts/rq2/bigrams6.png)
+
+```{r text_to_columns.gif, out.width="100%", echo=FALSE}
+### Embed a GIF
+#First, download a GIF (extension will be .gif) and load it into "images" folder
+if (knitr::is_html_output()) knitr::include_graphics("images/dugin.gif")
+
+```
+
+</iframe>
+
+:::
+
+--30--

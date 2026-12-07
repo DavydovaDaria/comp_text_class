@@ -1,0 +1,163 @@
+---
+title: "Data cleaning exercises Part 2"
+author: "Rob Wells"
+date: "2026-11-17"
+---
+
+This codebook will help you extract just the structured text from Nexis Uni and exclude the metadata that is causing fits with your sentiment analysis, topic models etc.
+
+
+```{r include: false}
+#| include: false
+# 1. Load the relevant software libraries
+
+library(tidyverse)
+library(tidytext)
+library(rio)
+library(googlesheets4)
+library(janitor)
+```
+### Import large DF from a Google Drive
+```{r}
+gs4_deauth()
+text <- read_sheet(
+  "https://docs.google.com/spreadsheets/d/1y7oTIJ8vpxswZMjlWG65mqnssJl_g3dwssC_wiCeylQ/edit?usp=sharing",
+  col_types = "nccccccccccccccccccccccccc" # Adjust letters to match your exact column order (n = numeric, c = character)
+) |>
+  clean_names() |>
+  as.data.frame()
+
+```
+
+
+# Clean and extract just the body text
+Thanks to Zirong for this idea
+
+```{r}
+#set your beginning and end points here
+begin <- "Body"
+end <- "End of Document"
+
+text_clean <- text |> 
+  mutate(sentence = str_squish(sentence)) |> 
+  group_by(filename) |>
+  mutate(
+    line       = row_number(),
+    # body starts after the "Body" line (defaults to 0 if "Body" isn't found)
+    body_start = coalesce(which(sentence == begin)[1], 0L),
+    # body ends at "End of Document" (or end of group if not found)
+    body_end   = coalesce(which(str_detect(sentence, regex(end, ignore_case = TRUE)))[1], n() + 1L)
+  ) |>
+  filter(line > body_start, line < body_end) |>
+  ungroup() |>
+  filter(!is.na(sentence), sentence != "") |>
+  # cuts any leftover boilerplate lines inside the body
+  filter(!str_detect(sentence, regex(paste(
+    "^Link to (image|the original story)",
+    "^Access PDF version",
+    "^Click here for updates",
+    "^ABSTRACT$",
+    "^Dive Brief:?$",
+    "^\\[Sign up for",
+    "^For the latest news, weather",
+    "^Name | Program | LIST",
+    "^Load-Date:",
+    "^SECTION",
+    "^Unique ID",
+    "^Russia: Part 1 | CA-SEMA",
+    "^Program: UKRAINE-EO13660",
+    "^Program: UA-SA1644",
+    "^Name:",
+    "^Created by",
+    "^Id.", 
+    "^Date of Birth:",
+    "^UKRAINE-EO13660 | US OFAC Specially Designated Nationals",
+    "^UA-SA1644 | National Security and Defense Council of Ukraine",
+    "^Correction",
+    "^Update \\d",
+    "^Date Designated:",
+    "^_+$",
+    "^Photo:",
+    "^TM & ©",
+    "Copyright|All rights reserved",
+    sep = "|"), ignore_case = TRUE))) |>
+  # drop short byline lines like "By Deidre McPhillips, CNN"
+  filter(!(str_detect(sentence, "^By [A-Z]") & str_length(sentence) < 60)) |>
+  # strip the Newstex prefix and any URLs sequentially on 'sentence'
+  mutate(
+    sentence = str_remove(sentence, "^.*Delivered by Newstex\\)\\s*"),
+    sentence = str_remove_all(sentence, "https?://\\S+|www\\.\\S+")
+  ) |>
+  select(-line, -body_start, -body_end)
+
+```
+
+
+
+#validate
+```{r}
+text |> 
+  distinct(filename) |> 
+  count()
+
+text_clean |> 
+  distinct(filename) |> 
+  count()
+
+```
+
+# Word Frequencies
+
+# Tokenize the  column
+```{r}
+dugin_token <- text_clean %>%
+   unnest_tokens(word, sentence)
+```
+
+#Remove stopwords and count the words
+```{r}
+
+data(stop_words)
+
+
+stopwords <- stop_words
+stopwords
+```
+```{r}
+stories_tokenized <- dugin_token %>%
+  anti_join(stop_words, by = c("word" = "word")) %>%
+  filter(word != "temp_file") %>%
+  filter(word != "stories_corpus") %>%
+  filter(!grepl('[0-9]', word))
+```
+
+```{r}
+story_word <- stories_tokenized %>%
+  count(word, sort=TRUE)
+
+head(story_word)
+```
+
+# Create Bigrams
+```{r} 
+bigrams <- text_clean %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+```
+
+#Filter out stop words.
+```{r} 
+bigrams1 <- bigrams %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2 <- bigrams1 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2, 100)
+```
+
+
+
+

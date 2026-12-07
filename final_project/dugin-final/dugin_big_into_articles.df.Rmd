@@ -1,0 +1,1368 @@
+---
+title: "dugin_final_into_articles.df"
+output: html_document
+date: "2026-12-05"
+---
+
+```{r}
+
+#install.packages("tidyverse")
+#install.packages("janitor")
+#install.packages("striprtf")
+#install.packages("tidytext")
+#install.packages("rio")
+#install.packages("googlesheets4")
+#install.packages("quanteda")
+#install.packages("lexicon")
+#install.packages("sentimentr")
+#install.packages("tidyr")
+
+library(tidyverse)
+library(janitor)
+library(striprtf)
+library(tidytext)
+library(rio)
+library(googlesheets4)
+library(quanteda)
+library(lexicon)
+library(sentimentr)
+library(tidyr)
+```
+
+# Reformat .RTF files
+
+```{r}
+# Load required packages
+
+# Set the paths for your folders
+input_folder <- "./dugin_final_files/"  # Replace with your input folder path
+output_folder <- "./file_raw_text/" # Replace with your output folder path
+
+# Create output folder if it doesn't exist
+if (!dir.exists(output_folder)) {
+  dir.create(output_folder)
+}
+
+# Get a list of all .rtf files in the input folder
+rtf_files <- list.files(path = input_folder, pattern = "\\.RTF$", full.names = TRUE)
+
+# Convert each .rtf file to .txt
+for (file in rtf_files) {
+  # Extract the file name without extension
+  file_name <- tools::file_path_sans_ext(basename(file))
+  
+  # Read the RTF content
+  rtf_content <- read_rtf(file)
+  
+  # Create output file path
+  output_file <- file.path(output_folder, paste0(file_name, ".txt"))
+  
+  # Write the content to a .txt file
+  writeLines(rtf_content, output_file)
+  
+  # Print progress
+  cat("Converted:", file, "to", output_file, "\n")
+}
+
+cat("Conversion complete!\n")
+```
+
+
+# Raw text compiler
+
+```{r include=FALSE}
+#This creates an index with the file path to the stories. And then it compiles the stories into a dataframe
+#####################
+# Begin SM Code #####
+#####################
+
+###
+# List out text files that match pattern .txt, create DF
+###
+
+#Adjust thisline for your file name
+files <- list.files("./file_raw_text", pattern="*.txt") %>% 
+  as.data.frame() |> 
+  rename(filename = 1) |> 
+  #create an matching file name
+  mutate(index = str_replace_all(filename, ".txt", "")) %>%
+  mutate(index = tolower(gsub("[[:punct:][:space:]|]", "", index))) |> 
+  mutate(index = tolower(index)) |> 
+  mutate(index = str_sub(index, 1, 25)) |> 
+  distinct(index, .keep_all = TRUE)
+
+
+#Join the file list to the index
+
+final_data <- rio::import("dugin_final.XLSX") |> 
+  clean_names() |> 
+   #create an matching file name
+  mutate(index = tolower(gsub("[[:punct:][:space:]|]", "", title))) |> 
+  mutate(index = tolower(index)) |> 
+  mutate(index = str_sub(index, 1, 25)) |> 
+  distinct(index, .keep_all = TRUE)
+```
+
+### Check for duplicate entries
+
+```{r}
+
+final_data |> 
+  count(title) |> 
+  arrange(desc(n))
+```
+
+# why did it decrease from 505 to 366?
+
+```{r}
+dupe_data <- rio::import("dugin_final.XLSX") |> 
+  clean_names() |> 
+   #create an matching file name
+  mutate(index = tolower(gsub("[[:punct:][:space:]|]", "", title))) |> 
+  mutate(index = tolower(index)) |> 
+  mutate(index = str_sub(index, 1, 25))
+```
+#Counting duplicates
+```{r}
+dupe_data |> 
+  count(title) |> 
+  arrange(desc(n)) |> 
+  filter(n >1)
+
+```
+#Total duplicates
+```{r}
+dupe_data |> 
+  count(title) |> 
+  arrange(desc(n)) |> 
+  filter(n >1) |> 
+  summarize(sum(n))
+```
+
+
+#Create final index
+```{r}
+
+final_index <- final_data |> 
+  inner_join(files, c("index")) |> 
+#you need the actual hard-coded path on this line below to the text
+  mutate(filepath = paste0("./file_raw_text/", filename))
+
+head(final_index)
+```
+
+#Fact Check
+
+```{r}
+
+anti_final_index <- final_data |> 
+  anti_join(files, c("index"))
+
+```
+
+
+#Checking for duplicates
+
+```{r}
+final_index |> 
+  count(title) |> 
+  arrange(desc(n))
+
+```
+
+#Text compiler
+
+```{r}
+###
+# Define function to loop through each text file 
+###
+
+create_article_text <- function(row_value) {
+  
+  #row_value is the single argument that is passed to the function
+  # Take each row of the dataframe
+  temp <- final_index %>%
+    slice(row_value)
+  
+  # Store the filename for  use in constructing articles dataframe
+  temp_filename <- temp$filename
+  
+  # Create a dataframe by reading in lines of a given textfile
+  # Add a filename column 
+  articles_df_temp <- read_lines(temp$filepath) %>%
+    as_tibble() %>%
+    mutate(filename = temp_filename)
+  
+  # Bind results to master articles_df
+  # <<- returns to global environment
+  articles_df <<- articles_df %>%
+    bind_rows(articles_df_temp)
+}
+
+###
+# Create elements needed to run function
+###
+
+# Create empty tibble to store results
+articles_df <- tibble()
+#running once to test
+#create_article_text(2) 
+# Create an array of numbers to loop through, from 1 to the number of rows in our index dataframe 
+row_values <- 1:nrow(final_index)
+
+###
+# Execute function using lapply
+# This loops through each row of the dataframe and append results to master file
+###
+
+lapply(row_values, create_article_text)
+
+###
+# Clean up articles_df and join to index dataframe
+###
+
+articles_df <- articles_df %>%
+  select(filename, sentence=value) %>%
+  inner_join(final_index)
+
+
+# write.csv(articles_df, "..articles_df.csv")
+
+```
+
+# Tokenize the sentence column
+
+```{r}
+dugin_final_tokens <- articles_df %>%
+  unnest_tokens(word, sentence)
+```
+
+
+```{r}
+write.csv(articles_df, "articles_df.csv")
+```
+
+# RQ1
+
+#If articles_df.csv already exists
+```{r}
+articles_df <- read_csv("articles_df.csv")
+```
+
+
+# Clean text
+
+### Import large DF from a Google Drive
+```{r}
+gs4_deauth()
+text <- articles_df |>
+  clean_names() |>
+  as.data.frame()
+```
+
+
+# Clean and extract just the body text
+```{r}
+#set your beginning and end points here
+begin <- "Body"
+end <- "End of Document"
+
+text_clean <- text |> 
+  mutate(sentence = str_squish(sentence)) |> 
+  group_by(filename) |>
+  mutate(
+    line       = row_number(),
+    # body starts after the "Body" line (defaults to 0 if "Body" isn't found)
+    body_start = coalesce(which(sentence == begin)[1], 0L),
+    # body ends at "End of Document" (or end of group if not found)
+    body_end   = coalesce(which(str_detect(sentence, regex(end, ignore_case = TRUE)))[1], n() + 1L)
+  ) |>
+  filter(line > body_start, line < body_end) |>
+  ungroup() |>
+  filter(!is.na(sentence), sentence != "") |>
+  # cuts any leftover boilerplate lines inside the body
+  filter(!str_detect(sentence, regex(paste(
+    "^Link to (image|the original story)",
+    "^Access PDF version",
+    "^Click here for updates",
+    "^ABSTRACT$",
+    "^Dive Brief:?$",
+    "^\\[Sign up for",
+    "^For the latest news, weather",
+    "^Name | Program | LIST",
+    "^Load-Date:",
+    "^SECTION",
+    "^Unique ID",
+    "^Russia: Part 1 | CA-SEMA",
+    "^Program: UKRAINE-EO13660",
+    "^Program: UA-SA1644",
+    "^Name:",
+    "^Created by",
+    "^Id.", 
+    "^Date of Birth:",
+    "^UKRAINE-EO13660 | US OFAC Specially Designated Nationals",
+    "^UA-SA1644 | National Security and Defense Council of Ukraine",
+    "^Correction",
+    "^Update \\d",
+    "^Date Designated:",
+    "^_+$",
+    "^Photo:",
+    "^TM & ©",
+    "Copyright|All rights reserved",
+    sep = "|"), ignore_case = TRUE))) |>
+  # drop short byline lines like "By Deidre McPhillips, CNN"
+  filter(!(str_detect(sentence, "^By [A-Z]") & str_length(sentence) < 60)) |>
+  # strip the Newstex prefix and any URLs sequentially on 'sentence'
+  mutate(
+    sentence = str_remove(sentence, "^.*Delivered by Newstex\\)\\s*"),
+    sentence = str_remove_all(sentence, "https?://\\S+|www\\.\\S+")
+  ) |>
+  select(-line, -body_start, -body_end)
+
+```
+
+```{r}
+write.csv(text_clean, "text_clean.csv")
+```
+
+#validate
+```{r}
+text |> 
+  distinct(filename) |> 
+  count()
+
+text_clean |> 
+  distinct(filename) |> 
+  count()
+
+```
+
+# Word Frequencies
+
+# Tokenize the  column
+```{r}
+dugin_token <- text_clean %>%
+   unnest_tokens(word, sentence)
+```
+
+#Remove stopwords and count the words
+```{r}
+
+data(stop_words)
+
+
+stopwords <- stop_words
+stopwords
+```
+```{r}
+stories_tokenized <- dugin_token %>%
+  anti_join(stop_words, by = c("word" = "word")) %>%
+  filter(word != "temp_file") %>%
+  filter(word != "stories_corpus") %>%
+  filter(!grepl('[0-9]', word))
+```
+
+```{r}
+story_word <- stories_tokenized %>%
+  count(word, sort=TRUE)
+
+head(story_word)
+```
+
+# Word Cloud - with ChatGPT help
+
+```{r}
+install.packages("wordcloud")
+install.packages("svglite")
+library(svglite)
+library(wordcloud)
+```
+```{r}
+svglite("wordcloud.svg", width = 10, height = 7) #with ChatGPT
+set.seed(70)
+
+wordcloud( 
+  words = story_word$word,
+  freq = story_word$n,
+  min.freq = 250,
+  max.words = 45,
+  scale = c(4, 1.2),
+  random.order = FALSE,
+  rot.per = 0,
+  colors = c("#57190e", "#a10001", "#e7492f")
+)
+dev.off()
+```
+
+
+# Create Bigrams
+```{r} 
+bigrams <- text_clean %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+```
+
+#Filter out stop words.
+```{r} 
+bigrams1 <- bigrams %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2 <- bigrams1 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2, 100)
+```
+
+```{r}
+bigrams_top <- bigrams2 %>% 
+  mutate(pairs = paste(word1, word2, sep = " "))%>%
+  filter(n >50)
+
+```
+
+```{r}
+write.csv(bigrams_top, "bigrams_top.csv")
+```
+
+
+# Polarized Terms and Putin
+```{r}
+dugin_polarized <- text_clean |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+```
+
+
+## Content analysis
+```{r}
+dugin_polarized |> 
+  count(category)
+
+```
+
+
+
+```{r}
+# Create a corpus using the 'sentence' column as the text field
+my_corpus <- corpus(text_clean, text_field = "sentence") # build a new corpus from the texts
+head(my_corpus)
+
+```
+
+## kwic
+```{r}
+
+# Tokenize the corpus
+my_tokens <- tokens(my_corpus)
+
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test <- kwic(my_tokens, pattern = "fascist", valuetype = "regex") %>% 
+  as.data.frame()
+
+quanteda_test2 <- kwic(my_tokens, phrase(c("putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard")), window = 50, valuetype = "regex") %>% as.data.frame() 
+
+write.csv(quanteda_test, "quanteda_test.csv")
+
+```
+
+
+## kwic
+```{r}
+
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test2_fin <- kwic(my_tokens, phrase(c("putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard")), window = 100, valuetype = "regex") %>% as.data.frame() 
+
+```
+
+```{r}
+ pattern <- quanteda_test2_fin %>%  
+  count(pattern) |> 
+  arrange(desc(n))
+```
+
+```{r}
+write.csv(pattern, "pattern.csv")
+```
+
+
+# Sentiment Tracker
+```{r}
+dug_sentiment <- dugin %>%
+  select(sentence, x1) |>
+    get_sentences() %>%
+  sentiment_by(by = c("x1")) # Summarizes back to row/document level if desired
+```
+
+#Put the Dugin scores in context
+```{r}
+print(paste0("From this exercise, the most positive sentence in Dugin's coverage was scored at ", max(dug_sentiment$ave_sentiment), " while the most negative was scored at ", min(dug_sentiment$ave_sentiment),". For context, the median value was ", median(dug_sentiment$ave_sentiment)," while the standard deviation was scored at ", 
+stats::sd(dug_sentiment$ave_sentiment),"."))
+```
+
+# What are the most negative and positive sentences?
+
+```{r}
+detailed_sentences <- text_clean %>%
+  select(sentence) |> 
+  get_sentences() %>%
+  sentiment()
+```
+
+#The most negative sentence
+```{r}
+detailed_sentences$sentence[711]
+```
+
+#The most positive sentence
+```{r}
+detailed_sentences$sentence[94450]
+```
+
+# Word Frequencies
+
+# Tokenize the  column
+```{r}
+dugin_token <- dugin %>%
+   unnest_tokens(word, sentence)
+```
+
+#Rob, I tried all the variations with the class exercise code for profanity, but it didn't find anything valuable. But when I asked GPT for a code, the findings were much better. So, I'm using it here.  
+
+#profanity
+```{r message=FALSE, warning=FALSE}
+sentences <- sentimentr::get_sentences(as.character(text_clean$sentence))
+
+dugin_profane <- sentimentr::profanity(sentences) %>%
+  dplyr::mutate(sentence = mapply(
+    function(i, j) sentences[[i]][j],
+    element_id, sentence_id,
+    USE.NAMES = FALSE
+  )) %>%
+  dplyr::filter(profanity_count > 0) %>%
+  dplyr::arrange(dplyr::desc(profanity_count))
+
+View(dugin_profane)
+```
+
+
+#What is the most profane sentence?
+```{r}
+dugin_profane$sentence[620]
+```
+
+
+#RQ2
+#### Categorize periods
+
+```{r}
+dugin_periods <- text_clean %>% 
+  mutate(period = case_when(
+        published_date <= "2014-02-28" ~ "1.Before The Crimea Annexation and the War in Donbas, until February 2014",
+        published_date >= "2014-03-01" & published_date <= "2015-02-28" ~ "2.The Crimea Annexation, the War in Donbas Beginning, March 2014 - February 2015",
+        published_date >= "2015-03-01" & published_date <= "2022-02-23" ~ "3.The War Conflict in Donbas after 2015, March 2015 - February 23, 2022",
+        published_date >= "2022-02-24" & published_date <= "2022-08-19" ~ "4.Beginning of The Full-Scale Invasion of Ukraine, February 24, 2022 - August 19, 2022",
+        published_date >= "2022-08-20" & published_date <= "2022-09-20" ~ "5.Darya Dugina’s Assassination, August 20, 2022 - September 20, 2022",
+        published_date >= "2022-09-21" ~ "6.The Full-Scale Invasion of Ukraine Main Phase, September 21, 2022 - November 26, 2026",
+         ))
+```
+
+```{r}
+dugin_periods |> 
+  count(period)
+```
+
+
+# Visualize by Period
+
+```{r}
+dugin_periods |> 
+  distinct(filename, .keep_all = TRUE) |> 
+  count(period) |> 
+  ggplot(aes(x = period, y = n)) +
+  ylab("Count of articles by period") +
+  xlab("") +
+  geom_col(fill = "#a10001") +
+  scale_x_discrete( #added this line with ChatGPT
+    labels = function(x) stringr::str_wrap(x, width = 15)
+  ) +
+  labs(title = "Periodical Grouping of Articles Covering Aleksandr Dugin",
+       subtitle = "Articles Published by the Foreing Media Outlets",
+       caption = "N=505 articles. Graphic by Daria Davydova, 12/05/2026")
+```
+
+```{r}
+ggsave("articles-by-period.svg", device = svglite, width = 10, height = 6)
+```
+
+
+# Content break up into  periods
+```{r}
+first <- dugin_periods |> 
+  filter(period == "1.Before The Crimea Annexation and the War in Donbas, until February 2014")
+```
+
+```{r}
+second <- dugin_periods |> 
+  filter(period == "2.The Crimea Annexation, the War in Donbas Beginning, March 2014 - February 2015")
+```
+
+```{r}
+third <- dugin_periods |> 
+  filter(period == "3.The War Conflict in Donbas after 2015, March 2015 - February 23, 2022")
+```
+
+```{r}
+fourth <- dugin_periods |> 
+  filter(period == "4.Beginning of The Full-Scale Invasion of Ukraine, February 24, 2022 - August 19, 2022")
+```
+
+```{r}
+fifth <- dugin_periods |> 
+  filter(period == "5.Darya Dugina’s Assassination, August 20, 2022 - September 20, 2022")
+```
+
+```{r}
+sixth <- dugin_periods |> 
+  filter(period == "6.The Full-Scale Invasion of Ukraine Main Phase, September 21, 2022 - November 26, 2026")
+```
+
+#1. Before The Crimea Annexation and the War in Donbas, until February 2014
+
+# Polarized Terms and Putin
+```{r}
+dugin_1 <- first |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+```
+
+
+## Content analysis
+```{r}
+dugin_1 |> 
+  count(category)
+
+```
+
+```{r}
+# Create a corpus using the 'sentence' column as the text field
+my_corpus_1 <- corpus(dugin_1, text_field = "sentence") # build a new corpus from the texts
+head(my_corpus_1)
+
+```
+
+## kwic
+```{r}
+
+# Tokenize the corpus
+my_tokens_1 <- tokens(my_corpus_1)
+
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test_1 <- kwic(my_tokens_1, pattern = "fascist", valuetype = "regex") %>% 
+  as.data.frame()
+
+quanteda_test2_1 <- kwic(my_tokens_1, phrase(c("putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard")), window = 50, valuetype = "regex") %>% as.data.frame() 
+
+write.csv(quanteda_test_1, "quanteda_test_1.csv")
+
+```
+
+# Word Frequencies
+
+# Tokenize the  column
+```{r}
+dugin_token_1 <- dugin_1 %>%
+   unnest_tokens(word, sentence)
+```
+
+#Remove stopwords and count the words
+```{r}
+stories_tokenized_1 <- dugin_token_1 %>%
+  anti_join(stop_words, by = c("word" = "word")) %>%
+  filter(word != "temp_file") %>%
+  filter(word != "stories_corpus") %>%
+  filter(!grepl('[0-9]', word))
+```
+
+```{r}
+story_word_1 <- stories_tokenized_1 %>%
+  count(word, sort=TRUE)
+
+head(story_word_1)
+```
+
+#Wordcloud
+```{r}
+svglite("wordcloud_1.svg", width = 10, height = 7) 
+set.seed(40)
+
+wordcloud( 
+  words = story_word_1$word,
+  freq = story_word_1$n,
+  min.freq = 8,
+  max.words = 20,
+  scale = c(4, 1.2),
+  random.order = FALSE,
+  rot.per = 0,
+  colors = c("#57190e", "#a10001", "#e7492f")
+)
+dev.off()
+```
+
+# Create Bigrams
+```{r} 
+bigrams_1 <- dugin_1 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+```
+
+#Filter out stop words.
+```{r} 
+bigrams1_1 <- bigrams_1 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_1 <- bigrams1_1 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_1, 100)
+```
+
+
+```{r}
+bigrams_top_1 <- bigrams2_1 %>% 
+  mutate(pairs = paste(word1, word2, sep = " "))%>%
+  filter(n >2)
+
+```
+
+```{r}
+write.csv(bigrams_top_1, "bigrams_top_1.csv")
+```
+
+
+# 2.The Crimea Annexation, the War in Donbas Beginning, March 2014 - February 2015
+
+# Polarized Terms and Putin
+```{r}
+dugin_2 <- second |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+```
+
+
+## Content analysis
+```{r}
+dugin_2 |> 
+  count(category)
+
+```
+
+```{r}
+# Create a corpus using the 'sentence' column as the text field
+my_corpus_2 <- corpus(dugin_2, text_field = "sentence") # build a new corpus from the texts
+head(my_corpus_2)
+
+```
+
+## kwic
+```{r}
+
+# Tokenize the corpus
+my_tokens_2 <- tokens(my_corpus_2)
+
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test_2 <- kwic(my_tokens_2, pattern = "fascist", valuetype = "regex") %>% 
+  as.data.frame()
+
+quanteda_test2_2 <- kwic(my_tokens_2, phrase(c("putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard")), window = 50, valuetype = "regex") %>% as.data.frame() 
+
+write.csv(quanteda_test_2, "quanteda_test_2.csv")
+
+```
+
+# Word Frequencies
+
+# Tokenize the  column
+```{r}
+dugin_token_2 <- dugin_2 %>%
+   unnest_tokens(word, sentence)
+```
+
+#Remove stopwords and count the words
+```{r}
+stories_tokenized_2 <- dugin_token_2 %>%
+  anti_join(stop_words, by = c("word" = "word")) %>%
+  filter(word != "temp_file") %>%
+  filter(word != "stories_corpus") %>%
+  filter(!grepl('[0-9]', word))
+```
+
+```{r}
+story_word_2 <- stories_tokenized_2 %>%
+  count(word, sort=TRUE)
+
+head(story_word_2)
+```
+
+#Wordcloud
+```{r}
+svglite("wordcloud_2.svg", width = 10, height = 7) 
+set.seed(40)
+
+wordcloud( 
+  words = story_word_2$word,
+  freq = story_word_2$n,
+  min.freq = 40,
+  max.words = 30,
+  scale = c(4, 1.2),
+  random.order = FALSE,
+  rot.per = 0,
+  colors = c("#57190e", "#a10001", "#e7492f")
+)
+dev.off()
+```
+
+# Create Bigrams
+```{r} 
+bigrams_2 <- dugin_2 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+```
+
+#Filter out stop words.
+```{r} 
+bigrams1_2 <- bigrams_2 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_2 <- bigrams1_2 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_2, 100)
+```
+
+```{r}
+bigrams_top_2 <- bigrams2_2 %>% 
+  mutate(pairs = paste(word1, word2, sep = " "))%>%
+  filter(n >10)
+
+```
+
+```{r}
+write.csv(bigrams_top_2, "bigrams_top_2.csv")
+```
+
+# 3.The War Conflict in Donbas after 2015, March 2015 - February 23, 2022
+
+# Polarized Terms and Putin
+```{r}
+dugin_3 <- third |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+```
+
+
+## Content analysis
+```{r}
+dugin_3 |> 
+  count(category)
+
+```
+
+```{r}
+# Create a corpus using the 'sentence' column as the text field
+my_corpus_3 <- corpus(dugin_3, text_field = "sentence") # build a new corpus from the texts
+head(my_corpus_3)
+
+```
+
+## kwic
+```{r}
+
+# Tokenize the corpus
+my_tokens_3 <- tokens(my_corpus_3)
+
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test_3 <- kwic(my_tokens_3, pattern = "fascist", valuetype = "regex") %>% 
+  as.data.frame()
+
+quanteda_test2_3 <- kwic(my_tokens_3, phrase(c("putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard")), window = 50, valuetype = "regex") %>% as.data.frame() 
+
+write.csv(quanteda_test_3, "quanteda_test_3.csv")
+
+```
+
+# Word Frequencies
+
+# Tokenize the  column
+```{r}
+dugin_token_3 <- dugin_3 %>%
+   unnest_tokens(word, sentence)
+```
+
+#Remove stopwords and count the words
+```{r}
+stories_tokenized_3 <- dugin_token_3 %>%
+  anti_join(stop_words, by = c("word" = "word")) %>%
+  filter(word != "temp_file") %>%
+  filter(word != "stories_corpus") %>%
+  filter(!grepl('[0-9]', word))
+```
+
+```{r}
+story_word_3 <- stories_tokenized_3 %>%
+  count(word, sort=TRUE)
+
+head(story_word_3)
+```
+
+#Wordcloud
+```{r}
+svglite("wordcloud_3.svg", width = 10, height = 7) 
+set.seed(40)
+
+wordcloud( 
+  words = story_word_3$word,
+  freq = story_word_3$n,
+  min.freq = 40,
+  max.words = 30,
+  scale = c(4, 1.2),
+  random.order = FALSE,
+  rot.per = 0,
+  colors = c("#57190e", "#a10001", "#e7492f")
+)
+dev.off()
+```
+
+
+# Create Bigrams
+```{r} 
+bigrams_3 <- dugin_3 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+```
+
+#Filter out stop words.
+```{r} 
+bigrams1_3 <- bigrams_3 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_3 <- bigrams1_3 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_3, 100)
+```
+
+```{r}
+bigrams_top_3 <- bigrams2_3 %>% 
+  mutate(pairs = paste(word1, word2, sep = " "))%>%
+  filter(n >30)
+
+```
+
+```{r}
+write.csv(bigrams_top_3, "bigrams_top_3.csv")
+```
+
+
+
+# 4.Beginning of The Full-Scale Invasion of Ukraine, February 24, 2022 - August 19, 2022
+
+# Polarized Terms and Putin
+```{r}
+dugin_4 <- fourth |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+```
+
+
+## Content analysis
+```{r}
+dugin_4 |> 
+  count(category)
+
+```
+
+```{r}
+# Create a corpus using the 'sentence' column as the text field
+my_corpus_4 <- corpus(dugin_4, text_field = "sentence") # build a new corpus from the texts
+head(my_corpus_4)
+
+```
+
+## kwic
+```{r}
+
+# Tokenize the corpus
+my_tokens_4 <- tokens(my_corpus_4)
+
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test_4 <- kwic(my_tokens_4, pattern = "fascist", valuetype = "regex") %>% 
+  as.data.frame()
+
+quanteda_test2_4 <- kwic(my_tokens_4, phrase(c("putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard")), window = 50, valuetype = "regex") %>% as.data.frame() 
+
+write.csv(quanteda_test_4, "quanteda_test_4.csv")
+
+```
+
+# Word Frequencies
+
+# Tokenize the  column
+```{r}
+dugin_token_4 <- dugin_4 %>%
+   unnest_tokens(word, sentence)
+```
+
+#Remove stopwords and count the words
+```{r}
+stories_tokenized_4 <- dugin_token_4 %>%
+  anti_join(stop_words, by = c("word" = "word")) %>%
+  filter(word != "temp_file") %>%
+  filter(word != "stories_corpus") %>%
+  filter(!grepl('[0-9]', word))
+```
+
+```{r}
+story_word_4 <- stories_tokenized_4 %>%
+  count(word, sort=TRUE)
+
+head(story_word_4)
+```
+
+#Wordcloud
+```{r}
+svglite("wordcloud_4.svg", width = 10, height = 7) 
+set.seed(40)
+
+wordcloud( 
+  words = story_word_4$word,
+  freq = story_word_4$n,
+  min.freq = 40,
+  max.words = 30,
+  scale = c(4, 1.2),
+  random.order = FALSE,
+  rot.per = 0,
+  colors = c("#57190e", "#a10001", "#e7492f")
+)
+dev.off()
+```
+
+
+# Create Bigrams
+```{r} 
+bigrams_4 <- dugin_4 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+```
+
+#Filter out stop words.
+```{r} 
+bigrams1_4 <- bigrams_4 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_4 <- bigrams1_4 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_4, 100)
+```
+
+```{r}
+bigrams_top_4 <- bigrams2_4 %>% 
+  mutate(pairs = paste(word1, word2, sep = " "))%>%
+  filter(n >30)
+
+```
+
+```{r}
+write.csv(bigrams_top_4, "bigrams_top_4.csv")
+```
+
+
+# 5.Darya Dugina’s Assassination, August 20, 2022 - September 20, 2022
+
+# Polarized Terms and Putin
+```{r}
+dugin_5 <- fifth |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+```
+
+
+## Content analysis
+```{r}
+dugin_5 |> 
+  count(category)
+
+```
+
+```{r}
+# Create a corpus using the 'sentence' column as the text field
+my_corpus_5 <- corpus(dugin_5, text_field = "sentence") # build a new corpus from the texts
+head(my_corpus_5)
+
+```
+
+## kwic
+```{r}
+
+# Tokenize the corpus
+my_tokens_5 <- tokens(my_corpus_5)
+
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test_5 <- kwic(my_tokens_5, pattern = "fascist", valuetype = "regex") %>% 
+  as.data.frame()
+
+quanteda_test2_5 <- kwic(my_tokens_5, phrase(c("putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard")), window = 50, valuetype = "regex") %>% as.data.frame() 
+
+write.csv(quanteda_test_5, "quanteda_test_5.csv")
+
+```
+
+# Word Frequencies
+
+# Tokenize the  column
+```{r}
+dugin_token_5 <- dugin_5 %>%
+   unnest_tokens(word, sentence)
+```
+
+#Remove stopwords and count the words
+```{r}
+stories_tokenized_5 <- dugin_token_5 %>%
+  anti_join(stop_words, by = c("word" = "word")) %>%
+  filter(word != "temp_file") %>%
+  filter(word != "stories_corpus") %>%
+  filter(!grepl('[0-9]', word))
+```
+
+```{r}
+story_word_5 <- stories_tokenized_5 %>%
+  count(word, sort=TRUE)
+
+head(story_word_5)
+```
+
+#Wordcloud
+```{r}
+svglite("wordcloud_5.svg", width = 10, height = 7) 
+set.seed(40)
+
+wordcloud( 
+  words = story_word_5$word,
+  freq = story_word_5$n,
+  min.freq = 80,
+  max.words = 30,
+  scale = c(4, 1.2),
+  random.order = FALSE,
+  rot.per = 0,
+  colors = c("#57190e", "#a10001", "#e7492f")
+)
+dev.off()
+```
+
+
+# Create Bigrams
+```{r} 
+bigrams_5 <- dugin_5 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+```
+
+#Filter out stop words.
+```{r} 
+bigrams1_5 <- bigrams_5 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_5 <- bigrams1_5 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_5, 100)
+```
+
+
+```{r}
+bigrams_top_5 <- bigrams2_5 %>% 
+  mutate(pairs = paste(word1, word2, sep = " "))%>%
+  filter(n >30)
+
+```
+
+```{r}
+write.csv(bigrams_top_5, "bigrams_top_5.csv")
+```
+
+
+
+# 6.The Full-Scale Invasion of Ukraine Main Phase, September 21, 2022 - November 26, 2026
+
+# Polarized Terms and Putin
+```{r}
+dugin_6 <- sixth |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+```
+
+
+## Content analysis
+```{r}
+dugin_6 |> 
+  count(category)
+
+```
+
+```{r}
+# Create a corpus using the 'sentence' column as the text field
+my_corpus_6 <- corpus(dugin_6, text_field = "sentence") # build a new corpus from the texts
+head(my_corpus_6)
+
+```
+
+## kwic
+```{r}
+
+# Tokenize the corpus
+my_tokens_6 <- tokens(my_corpus_6)
+
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test_6 <- kwic(my_tokens_6, pattern = "fascist", valuetype = "regex") %>% 
+  as.data.frame()
+
+quanteda_test2_6 <- kwic(my_tokens_6, phrase(c("putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard")), window = 50, valuetype = "regex") %>% as.data.frame() 
+
+write.csv(quanteda_test_6, "quanteda_test_6.csv")
+
+```
+
+# Word Frequencies
+
+# Tokenize the  column
+```{r}
+dugin_token_6 <- dugin_6 %>%
+   unnest_tokens(word, sentence)
+```
+
+#Remove stopwords and count the words
+```{r}
+stories_tokenized_6 <- dugin_token_6 %>%
+  anti_join(stop_words, by = c("word" = "word")) %>%
+  filter(word != "temp_file") %>%
+  filter(word != "stories_corpus") %>%
+  filter(!grepl('[0-9]', word))
+```
+
+```{r}
+story_word_6 <- stories_tokenized_6 %>%
+  count(word, sort=TRUE)
+
+head(story_word_6)
+```
+
+#Wordcloud
+```{r}
+svglite("wordcloud_6.svg", width = 10, height = 7) 
+set.seed(100)
+
+wordcloud( 
+  words = story_word_6$word,
+  freq = story_word_6$n,
+  min.freq = 130,
+  max.words = 60,
+  scale = c(4, 1.2),
+  random.order = FALSE,
+  rot.per = 0,
+  colors = c("#57190e", "#a10001", "#e7492f")
+)
+dev.off()
+```
+
+# Create Bigrams
+```{r} 
+bigrams_6 <- dugin_6 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+```
+
+#Filter out stop words.
+```{r} 
+bigrams1_6 <- bigrams_6 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_6 <- bigrams1_6 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_6, 100)
+```
+
+```{r}
+bigrams_top_6 <- bigrams2_6 %>% 
+  mutate(pairs = paste(word1, word2, sep = " "))%>%
+  filter(n >20)
+
+```
+
+```{r}
+write.csv(bigrams_top_6, "bigrams_top_6.csv")
+```
+
+
+# Creating a Map 
+```{r}
+ geo <- final_data %>%  
+  count(countries) |> 
+  arrange(desc(n))
+```
+
+```{r}
+write.csv(geo, "geo.csv")
+```
+
+
+
