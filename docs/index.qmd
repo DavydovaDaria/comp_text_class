@@ -100,7 +100,7 @@ textdata %>%
 
 ## RQ1: How Have the English-Language Media Outlets Portrayed Aleksandr Dugin And His Ideas in 2013-2026?
 
-![How Media Outlets Described Aleksandr Dugin](docs/charts/rq1/descriptions.png)
+![How Media Outlets Described Aleksandr Dugin](charts/rq1/descriptions.png)
 
 ![Most Positive and Most Negative Sentences Mentioning Aleksandr Dugin](charts/rq1/putins_brain.png)
 
