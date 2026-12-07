@@ -79,7 +79,7 @@ usethis::edit_r_environ()
 ```{r echo=FALSE}
 
 #Run this once and delete the API key in this chunk after that
-Sys.setenv(OPENAI_API_KEY = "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")
+Sys.setenv(OPENAI_API_KEY = "XXXX")
 
 ```
 
