@@ -177,7 +177,7 @@ Most of the sentences with the highest profanity scores ranked highly because th
 
 ![Topics identified through topic modeling in news articles mentioning Aleksandr Dugin.](charts/rq1/topicm.svg)
 
-# RQ2: How Did Dugin's Portrayals by English-Language Media Outlets Change Over Time? 
+# RQ2: How Did Dugin's Portrayals by English-Language Media Outlets Change Over Time?  
 
 ![Periodical Grouping of Articles Covering Aleksandr Dugin](charts/rq2/dugin_periods.png)
 
