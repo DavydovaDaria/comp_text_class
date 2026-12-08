@@ -21,10 +21,11 @@ date: "2026-11-11"
  install.packages("DT")
  install.packages("flextable")
  install.packages("remotes")
- remotes::install_github("rlesur/klippy")
+  remotes::install_github("rlesur/klippy")
 install.packages("rio")
 install.packages("readtext")
 install.packages("formattable")
+install.packages("svglite")
 
 ```
 
@@ -86,7 +87,7 @@ english_stopwords <- stopwords("en")
 corpus_tm <- Corpus(DataframeSource(textdata))
 
 # 3. Clean in correct sequence
-processedCorpus <- tm_map(corpus, content_transformer(tolower))
+processedCorpus <- tm_map(corpus_tm, content_transformer(tolower))
 processedCorpus <- tm_map(processedCorpus, removePunctuation, preserve_intra_word_dashes = TRUE)
 processedCorpus <- tm_map(processedCorpus, removeNumbers)
 
@@ -411,6 +412,10 @@ ggplot(vizDataFrame, aes(x=year, y=value, fill=category)) +
        subtitle = "Six probable topics in Dugin Coverage. n=425",
        caption = "Aggregate mean topic proportions per year Graphic by Daria Davydova, 11-11-2026")
 
+```
+
+```{r}
+ggsave("topic_modeling.svg", device = svglite, width = 10, height = 6)
 ```
 
 

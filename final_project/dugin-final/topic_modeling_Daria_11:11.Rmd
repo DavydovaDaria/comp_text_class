@@ -86,7 +86,7 @@ english_stopwords <- stopwords("en")
 corpus_tm <- Corpus(DataframeSource(textdata))
 
 # 3. Clean in correct sequence
-processedCorpus <- tm_map(corpus, content_transformer(tolower))
+processedCorpus <- tm_map(corpus_tm, content_transformer(tolower))
 processedCorpus <- tm_map(processedCorpus, removePunctuation, preserve_intra_word_dashes = TRUE)
 processedCorpus <- tm_map(processedCorpus, removeNumbers)
 
@@ -234,19 +234,19 @@ topics
 
 ```{r}
 
-#dugin_supremacist
+#supremacy_views
 
 theta2 <- as.data.frame(theta)
 
-dugin_supremacist <- theta2 %>% 
+supremacy_views <- theta2 %>% 
   rownames_to_column(var = "file") |> # putting the rownames into a new column called file
   mutate(file = str_remove(file, "^X"),  # Remove leading 'X'
          line = str_extract(file, "(?<=\\.txt)\\.\\d+")) |>   # Extract number after .txt
   mutate(file = str_remove(file, "\\.\\d+$")) |> 
-  rename(dugin_supremacist = '1') |> # looking at first topic
-  top_n(20, dugin_supremacist) |> 
-  arrange(desc(dugin_supremacist)) |>  
-  select(file, line, dugin_supremacist) 
+  rename(supremacy_views = '1') |> # looking at first topic
+  top_n(20, supremacy_views) |> 
+  arrange(desc(supremacy_views)) |>  
+  select(file, line, supremacy_views) 
 
 
 ```
@@ -257,12 +257,12 @@ dugin_supremacist <- theta2 %>%
 
 vizDataFrame <- vizDataFrame %>% 
   mutate(category = case_when(
-    str_detect(variable, "white group report state media also supremacist year includ parti") ~ "dugin_supremacist",
+    str_detect(variable, "white group report state media also supremacist year includ parti") ~ "supremacy_views",
     str_detect(variable, "russian ukrain dugin ukrainian russia kill said moscow attack dugina") ~ "dugina_assasination",
     str_detect(variable, "russia ukrain war will russian putin state countri world power") ~ "russia_ukraine",
     str_detect(variable, "peopl trump think know say like right just now said") ~ "donald_trump",
     str_detect(variable, "dugin russian putin russia polit eurasian aleksandr idea nation soviet") ~ "dugin_ideas",
-    str_detect(variable, "world polit liber cultur nation state human western dugin one") ~ "world_politics",
+    str_detect(variable, "world polit liber cultur nation state human western dugin one") ~ "western_politics",
     ))
 
 
@@ -270,12 +270,12 @@ vizDataFrame <- vizDataFrame %>%
 
 # Fact Check and Validate Topics
 
-Topic 1: dugin_supremacist "white group report state media also supremacist year includ parti" 
+Topic 1: supremacy_views "white group report state media also supremacist year includ parti" 
 Topic 2: dugina_assasination "russian ukrain dugin ukrainian russia kill said moscow attack dugina" 
 Topic 3: russia_ukraine "russia ukrain war will russian putin state countri world power" 
 Topic 4: donald_trump "peopl trump think know say like right just now said" 
 Topic 5: dugin_ideas "dugin russian putin russia polit eurasian aleksandr idea nation soviet" 
-Topic 6: world_politics "world polit liber cultur nation state human western dugin one"
+Topic 6: western_politics "world polit liber cultur nation state human western dugin one"
 
 ### for dugina_assasination
 
@@ -372,17 +372,17 @@ dugin_ideas$story_id <- gsub("X", "", dugin_ideas$story_id)
 ```{r}
 theta2 <- as.data.frame(theta)
 
-world_politics<- theta2 %>% 
+western_politics<- theta2 %>% 
   #renaming for a general topic
-  rename(world_politics = '2') %>% 
-  top_n(20, world_politics) %>%
-  arrange(desc(world_politics)) %>% 
-  select(world_politics)
+  rename(western_politics = '2') %>% 
+  top_n(20, western_politics) %>%
+  arrange(desc(western_politics)) %>% 
+  select(western_politics)
 
 # Apply rownames_to_column
-world_politics <- tibble::rownames_to_column(world_politics, "story_id") 
+western_politics <- tibble::rownames_to_column(western_politics, "story_id") 
 
-world_politics$story_id <- gsub("X", "", world_politics$story_id)
+western_politics$story_id <- gsub("X", "", western_politics$story_id)
 
 #Checks out 
 
@@ -411,6 +411,10 @@ ggplot(vizDataFrame, aes(x=year, y=value, fill=category)) +
        subtitle = "Six probable topics in Dugin Coverage. n=425",
        caption = "Aggregate mean topic proportions per year Graphic by Daria Davydova, 11-11-2026")
 
+```
+
+```{r}
+ggsave("topic_modeling.svg", device = svglite, width = 10, height = 6)
 ```
 
 
