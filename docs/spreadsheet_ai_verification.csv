@@ -1,39 +1,21 @@
 "","filename","category","ai_correct","ai_wrong","unsure","notes"
-"1","""'Putin's brain'_ Aleksandr Dugin"," the Russian ultra-nationalist who has endorsed Donald Trump.txt"",""War in Ukraine;influence"""," "," "," "," "
-"2","""Aleksandr Dugin among individuals sanctioned by Canada.txt""","""War in Ukraine"""," "," "," "," "
-"3","""Aleksandr Dugin and His Ideology of Chaos.txt""","""War in Ukraine;influence"""," "," "," "," "
-"4","""Aleksandr Dugin expresses hope for US sanctions to be lifted.txt""","""War in Ukraine"""," "," "," "," "
-"5","""Aleksandr Dugin's 'Putin's mastermind' daughter killed in explosion"," Russian media say.txt"",""War in Ukraine;influence"""," "," "," "," "
-"6","""Aleksandr Dugin's ideas have no place on American right.txt""","""War in Ukraine;influence"""," "," "," "," "
-"7","""Belarus _ Meeting with Russian philosopher and public figure Aleksandr Dugin.txt""",""""""," "," "," "," "
-"8","""Daria Dugina was a miniature of her father"," the Russian expansion guru Aleksandr Dugin.txt"",""War in Ukraine;influence"""," "," "," "," "
-"9","""Darya Dugina"," daughter of _Putin's Rasputin,_ killed in attack believed to be aimed at him.txt"",""War in Ukraine;influence"""," "," "," "," "
-"10","""Aleksandr Dugin"," a chief promoter of Russia ’s war in Ukraine , is sometimes called ‘Putin’s philoso.txt"",""War in Ukraine;influence"""," "," "," "," "
-"11","""Russia _ Tributes paid to murdered daughter of Russian ideologue Aleksandr Dugin.txt""","""War in Ukraine;influence"""," "," "," "," "
-"12","""Daria Dugina was a miniature of her father"," the Russian expansion guru Aleksandr Dugin.txt"",""War in Ukraine;influence"""," "," "," "," "
-"13","""Russia _ Tributes paid to murdered daughter of Russian ideologue Aleksandr Dugin.txt""","""War in Ukraine;influence"""," "," "," "," "
-"14","""South China Morning Post: Russian ultranationalist Aleksandr Dugin hit by backlash on Chinese social media after defending Ukr.txt""","""War in Ukraine;influence"""," "," "," "," "
-"15","""Studies from Aarhus University Add New Findings in the Area of Eastern Europe (Aleksandr Dugin's Tra.txt""","""Influence"""," "," "," "," "
-"16","""Studies from University of Turku Yield New Information about Eastern Europe (From Neo-eurasianism To.txt""","""Influence"""," "," "," "," "
-"17","""The Death of Aleksandr Dugin's Daughter Isn't Good News for Ukraine.txt""","""War in Ukraine"""," "," "," "," "
-"18","""The propagandist Dugin and the justification of Russian imperialism.txt""","""War in Ukraine;influence"""," "," "," "," "
-"19","""Tributes paid to murdered daughter of Russian ideologue Aleksandr Dugin.txt""","""War in Ukraine;influence"""," "," "," "," "
-"20","""US imposes sanctions on think tank established by Russian philosopher Aleksandr Dugin.txt""","""War in Ukraine;influence"""," "," "," "," "
-"21","""US strikes Iran _ Who is 'Putin's brain' Aleksandr Dugin_ And why is he angry at Donald Trump_.txt""","""War in Ukraine;influence"""," "," "," "," "
-"22","""Ultranationalist Aleksandr Dugin"," ‘Putin’s brain,’ has endorsed Trump.txt"",""War in Ukraine;influence"""," "," "," "," "
-"23","""Putin's guru"," Aleksandr Dugin has followers in Brazil and is a fan of bossa nova.txt"",""War in Ukraine;influence"""," "," "," "," "
-"24","""Who is Aleksandr Dugin"," guru of Russian expansion that some call Putin's ideologue.txt"",""War in Ukraine;influence"""," "," "," "," "
-"25","""Who is the daughter of Aleksandr Dugin"," Vladimir Putin's favorite philosopher, was killed in an explosion.txt"",""War in Ukraine;influence"""," "," "," "," "
-"26","",NA,NA,NA,NA,NA
-"27","If an article contains two or more mentions of any of the
-following terms, classify it as 'War in Ukraine':",NA,NA,NA,NA,NA
-"28","- Ukraine",NA,NA,NA,NA,NA
-"29","- Zelenskyy",NA,NA,NA,NA,NA
-"30","- war in Ukraine",NA,NA,NA,NA,NA
-"31","- invasion",NA,NA,NA,NA,NA
-"32","If an article contains two or more mentions of any of the
-following terms, classify it as 'influence':",NA,NA,NA,NA,NA
-"33","- ideolo*",NA,NA,NA,NA,NA
-"34","- advis*",NA,NA,NA,NA,NA
-"35","- Putin's brain*",NA,NA,NA,NA,NA
-"36","An article can belong to both categories.",NA,NA,NA,NA,NA
+"1"," Rasputin' daughter killed in car bombing.txt","influence on Putin"," "," "," "," "
+"2"," I see no reason why we should not use nuclear weapons'_ an interview with Russian philosopher Aleks.txt","influence on Putin;negative"," "," "," "," "
+"3"," 'Putin's Rasputin' Russian leader may be influenced by fascist and 'deranged' philosopher.txt","influence on Putin"," "," "," "," "
+"4"," 'Putin's brain'_ Aleksandr Dugin"," the Russian ultra-nationalist who has endorsed Donald Trump.txt,influence on Putin"," "," "," "," "
+"5"," Tsar' Vlad's playbook doesn't seem so crazy now.txt","influence on Putin;negative"," "," "," "," "
+"6","",NA,NA,NA,NA,NA
+"7","If an article contains two or more mentions of any of the
+following terms, classify it as 'influence on Putin':",NA,NA,NA,NA,NA
+"8","- Putin's brain",NA,NA,NA,NA,NA
+"9","- Putin's Rasputin",NA,NA,NA,NA,NA
+"10","- advi*",NA,NA,NA,NA,NA
+"11","- mentor*",NA,NA,NA,NA,NA
+"12","- guru",NA,NA,NA,NA,NA
+"13","- influen*",NA,NA,NA,NA,NA
+"14","If an article contains mentions of any of the following
+terms, classify it as 'negative':",NA,NA,NA,NA,NA
+"15","- crazy*",NA,NA,NA,NA,NA
+"16","- mystic*",NA,NA,NA,NA,NA
+"17","- evil*",NA,NA,NA,NA,NA
+"18","An article can belong to both categories.",NA,NA,NA,NA,NA

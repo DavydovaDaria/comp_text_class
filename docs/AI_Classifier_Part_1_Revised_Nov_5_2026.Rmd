@@ -83,7 +83,7 @@ articles_df <-  read_csv("articles_df.csv") |>
 
 llm_text <- articles_df |> 
   filter(!is.na(sentence)) |> 
-  slice(1:1000)
+  slice(1:4000)
 
 llm_text <- llm_text |> 
   mutate(sentence = gsub("\n", " ", sentence)) |> 
@@ -140,16 +140,18 @@ chat <- chat_openai(
   
   Analyze each article and classify it based on these criteria:
   
-1. If an article contains two or more mentions of any of the following terms, classify it as 'War in Ukraine':
-   - Ukraine
-   - Zelenskyy
-   - war in Ukraine
-   - invasion
+1. If an article contains two or more mentions of any of the following terms, classify it as 'influence on Putin':
+   - Putin's brain
+   - Putin's Rasputin
+   - advi*
+   - mentor*
+   - guru
+   - influen*
 
-2. If an article contains two or more mentions of any of the following terms, classify it as 'influence':
-   - ideolo*
-   - advis*
-   - Putin's brain*
+2. If an article contains mentions of any of the following terms, classify it as 'negative':
+   - crazy*
+   - mystic*
+   - evil*
 
 An article can belong to both categories.
 
@@ -159,9 +161,9 @@ An article can belong to both categories.
   
   For example:
   filename,category
-  filename,War in Ukraine
-  filename2,War in Ukraine;influence
-  filename3,influence
+  filename,influence on Putin
+  filename2,influence on Putin;negative
+  filename3,negative
   
   No additional text, explanations, or summary counts."
 )
@@ -249,16 +251,17 @@ processed1 <- result_df |>
 instructions <- tibble(
   filename = c(
     " ",
-
-"If an article contains two or more mentions of any of the following terms, classify it as 'War in Ukraine':",
-   "- Ukraine",
-   "- Zelenskyy",
-   "- war in Ukraine",
-   "- invasion",
-"If an article contains two or more mentions of any of the following terms, classify it as 'influence':",
-   "- ideolo*",
-   "- advis*",
-   "- Putin's brain*",
+"If an article contains two or more mentions of any of the following terms, classify it as 'influence on Putin':",
+  "- Putin's brain",
+  "- Putin's Rasputin",
+  "- advi*",
+  "- mentor*",
+  "- guru",
+  " - influen*",
+"If an article contains mentions of any of the following terms, classify it as 'negative':",
+   "- crazy*",
+   "- mystic*",
+   "- evil*",
 "An article can belong to both categories."
 
   ) |> str_wrap(width = 60)
@@ -330,6 +333,26 @@ response <- chat$chat(combined_text_with_filenames)
 
 ?chat_openai
 ```
+
+```{r}
+#| include: false
+
+csv_text <- chat$chat(
+  "Convert your previous analysis into CSV, using one row per coded claim.
+  Use these columns: filename, claim_type, attribution, journalistic_stance,
+  evidence_reported, quote.
+  Keep the original coding and copy the quotes verbatim.
+  Use the filenames from the supplied articles. Leave missing fields blank.
+  Return only valid CSV with a header, without Markdown or commentary."
+)
+
+writeLines(csv_text, "dugin_content_analysis.csv")
+```
+
+
+
+
+
 ```{r}
 install.packages("dplyr")
 install.packages("stringr")
