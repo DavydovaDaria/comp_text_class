@@ -22,7 +22,7 @@ Dugin became known in the early 2000s, but he received even more visibility firs
 This research examines how the English-language media outlets have portrayed Aleksandr Dugin and his possible influence on the Kremlin between 2014 and 2022, when his visibility in the U.S. press increased significantly.
 
 ::: {#Dugin_video}
-<iframe width="560" height="315" src="https://www.youtube.com/embed/iKAO5J9IYzE" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/YmYrcO_QggA" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
 
 </iframe>
 :::
@@ -185,7 +185,6 @@ For the second table, we cut off the top bigrams, as well as excluded personal n
 
 ![How English-Language Media Framed Dugin’s Relationship with Putin.](charts/rq1/content_an.png)
 
-
 # RQ2: How Did Dugin's Portrayals by English-Language Media Outlets Change Over Time?
 
 We have divided the dataset into six periods:
@@ -243,10 +242,7 @@ The chart below shows the number of articles collected for each period.
 
 # Conclusion
 
-This study shows that Alexander Dugin’s media image shifted sharply after 2014. Before Russia’s annexation of Crimea, he was often portrayed as a marginal, eccentric, or radical thinker. After 2014, and especially after the full-scale invasion of Ukraine in 2022, foreign journalists increasingly connected Dugin’s neo-Eurasianist ideas to the Kremlin’s foreign policy and the war in Ukraine.
-The label “Putin’s brain” became the most visible expression of this shift. Yet the phrase works more as a media label than as a proven description of Dugin’s real political role. It simplifies the complex relationship between ideology, authoritarian power, and war by presenting Dugin as the intellectual source of Putin’s actions.
-Ultimately, Dugin’s personal influence on Putin remains unproven and probably overstated. But his ideological relevance is harder to dismiss. Even if Dugin is not literally “Putin’s brain,” many of his long-standing ideas – anti-Western civilizational conflict, Russian imperial restoration, and the denial of Ukraine’s independent future – have moved from the radical margins into the language of Russian state power.
-
+This study shows that Alexander Dugin’s media image shifted sharply after 2014. Before Russia’s annexation of Crimea, he was often portrayed as a marginal, eccentric, or radical thinker. After 2014, and especially after the full-scale invasion of Ukraine in 2022, foreign journalists increasingly connected Dugin’s neo-Eurasianist ideas to the Kremlin’s foreign policy and the war in Ukraine. The label “Putin’s brain” became the most visible expression of this shift. Yet the phrase works more as a media label than as a proven description of Dugin’s real political role. It simplifies the complex relationship between ideology, authoritarian power, and war by presenting Dugin as the intellectual source of Putin’s actions. Ultimately, Dugin’s personal influence on Putin remains unproven and probably overstated. But his ideological relevance is harder to dismiss. Even if Dugin is not literally “Putin’s brain,” many of his long-standing ideas – anti-Western civilizational conflict, Russian imperial restoration, and the denial of Ukraine’s independent future – have moved from the radical margins into the language of Russian state power.
 
 ```{r text_to_columns.gif, out.width="100%", echo=FALSE}
 ### Embed a GIF
