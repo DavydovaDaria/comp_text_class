@@ -129,7 +129,7 @@ More than a third (n = 130) of the articles were published by U.S. media outlets
 
 </iframe>
 
-# Research questions 
+# Research questions
 
 *- RQ1: How have the English-language media outlets portrayed Aleksandr Dugin and his ideas in 2013-2026?*
 
@@ -157,7 +157,7 @@ The tone of coverage of Dugin is relatively mild. This is to be expected given t
 
 The most positive sentence referring directly to Dugin (#26626) received a sentiment score of +1.019, while most positively scored sentences fell below +1. The positive words and phrases in these sentences describe the intellectual qualities of Dugin and the groups he was associated with. Examples include **quite intellectual group**, **a gifted man**, **a very erudite autodidact**, **unquestionably smart enough**, and **prophet**. These descriptions acknowledge Dugin’s intelligence, erudition, and foresight.
 
-At the negative end, the lowest-scoring sentences cluster around −1. The most negative sentence (#6849) received a sentiment score of -1.266, deviating further in the negative direction. However, this sentiment is not directed at Dugin himself. The scores appear to reflect negatively charged language in the surrounding context. Examples include **war**, **annexation**, **defeat**, **kill** (from a direct quote from Dugin), **anti-Zionist**, **anti-Semitism**, **murky**, and **Satanism**. None of those terms reflect negatively on Dugin, but the context in which he is mentioned is mostly dark. hi
+At the negative end, the lowest-scoring sentences cluster around −1. The most negative sentence (#6849) received a sentiment score of -1.266, deviating further in the negative direction. However, this sentiment is not directed at Dugin himself. The scores appear to reflect negatively charged language in the surrounding context. Examples include **war**, **annexation**, **defeat**, **kill** (from a direct quote from Dugin), **anti-Zionist**, **anti-Semitism**, **murky**, and **Satanism**. None of those terms reflect negatively on Dugin, but the context in which he is mentioned is mostly dark.
 
 ![Most Positive and Most Negative Sentences Mentioning Aleksandr Dugin](charts/rq1/sentiment_black.png)
 
@@ -169,15 +169,42 @@ Most of the sentences with the highest profanity scores ranked highly because th
 
 ## Bigrams
 
+Bigrams are pairs of consecutive words in a text. The two tables below show the most frequent bigrams in the full dataset. The first table gives the overall rankings. As expected, **Aleksandr Dugin** ranks first because his name was used to select the articles. It is followed by **Vladimir Putin**, Russia’s president and a central figure in the war in Ukraine. The names of Dugin’s daughter, **Darya Dugina**, who was killed in 2022, and the U.S. President **Donald Trump** also appear among the most frequent pairs. Many of the other bigrams point to topics and ideas associated with Dugin (**white supremacists**, **nuclear weapons**), historical entities (**Soviet Union**), and international relations (**Cold War**, **foreign policy**).
+
 ![Bigrams in Articles Mentioning Aleksandr Dugin](charts/rq1/bigrams_full1.png)
 
-![Most Frequent Bigrams in Articles Mentioning Aleksandr Dugin (2013-2026), Excluding Names and Titles](charts/rq1/bigrams_nonames3.png)
+For the second table, we cut off the top bigrams, as well as excluded personal names and political titles (**Vladimir Putin**, **russian president**), along with frequently occurring geographic names (**Russian Federation**, **Eastern Europe**). The aim was to identify which ideas and themes recur most often in articles about Dugin. The remaining bigrams include ideological terms (**neo eurasianism**, **anti liberal**, **anti semitic**), references to Russian institutions and values (**orthodox church**, **russian military**, **traditional values**), terms related to racist violence and hate crimes (**racist violence**, **hate crime**), and labels suggesting influence over Russia’s president (**Putin’s brain**, **Putin’s Rasputin**). Taken together, these patterns show how the coverage associates Dugin with radical ideas and invokes his perceived influence on Russia’s leadership.
+
+![Most Frequent Bigrams in Articles Mentioning Aleksandr Dugin (2013-2026), Excluding Names and Titles](charts/rq1/bigrams_nonames4.png)
 
 ## Topic Modeling
 
 ![Topics identified through topic modeling in news articles mentioning Aleksandr Dugin.](charts/rq1/topicm.svg)
 
-# RQ2: How Did Dugin's Portrayals by English-Language Media Outlets Change Over Time?  
+# RQ2: How Did Dugin's Portrayals by English-Language Media Outlets Change Over Time?
+
+We have divided the dataset into six periods:
+
+- Before the Crimea Annexation and the War in Donbas (January 2013 — February 2014),
+- The Crimea Annexation, the War in Donbas Beginning (March 2014 — February 2015),
+- The War Conflict in Donbas after 2015 (March 2015 — February 23, 2022),
+- The Beginning of the Full-Scale Invasion of Ukraine (February 24, 2022 — August 19, 2022),
+- Darya Dugina’s Assassination (August 20, 2022 — September 20, 2022),
+- The Full-Scale Invasion of Ukraine Main Phase (September 21, 2022 — November 26, 2026).
+
+**Before the Crimea Annexation and the War in Donbas (January 2013 – February 2014)** This period begins about a year before the outbreak of armed conflict in Ukraine and ends just before the annexation of Crimea, when Dugin was less outspoken about Ukraine. It provides a baseline for assessing how journalists wrote about Dugin before he became more active in the public debate on Ukraine. The period also includes the Euromaidan protests, which began in November 2013, and the political upheaval of February 2014.
+
+**The Crimea Annexation, the War in Donbas Beginning (March 2014 – February 2015)** Russia annexed Crimea in March 2014, and armed conflict spread in eastern Ukraine in April as Russian-backed separatists seized territory in the Donetsk and Luhansk regions. The period ends in February 2015, when the Minsk II agreement established a new framework for a ceasefire and political settlement. During this period, Dugin became an active participant in the public debate on Ukraine. It was also during this period that journalists began referring to him as “Putin’s brain,” pointing to his possible influence on the Russian president.
+
+**The War Conflict in Donbas after 2015 (March 2015 – February 23, 2022)** This period runs from the aftermath of Minsk II to the eve of Russia’s full-scale invasion. Fighting continued in Donbas throughout these years despite repeated ceasefire efforts. In 2015, the United States sanctioned Dugin in connection with actions or policies that threatened Ukraine’s sovereignty or territorial integrity. It later identified him as a leader of the Eurasian Youth Union, which recruited people to fight for the self-proclaimed Donetsk People’s Republic.
+
+**The Beginning of Russia’s Full-Scale Invasion of Ukraine (February 24 – August 19, 2022)** Russia launched its full-scale invasion on February 24, 2022, opening a new stage of the war. Dugin became one of the most prominent voices in support of the war and one of its leading ideological advocates, drawing unprecedented attention, particularly in the West. This period covers the first six months of the full-scale invasion, before Darya Dugina’s killing gave news outlets a separate reason to profile her father.
+
+**Darya Dugina’s Assassination and Its Immediate Aftermath (August 20 – September 20, 2022)** Darya Dugina was killed in a car bombing near Moscow on August 20, 2022. Some reporting raised the possibility that her father had been the intended target, and profiles published in the aftermath revisited his political ideas and alleged influence on Putin. The period ends on the eve of Russia’s announcement of partial mobilization.
+
+**The Full-Scale Invasion of Ukraine Main Phase (September 21, 2022 – November 26, 2026)** The final period begins on September 21, 2022, when Putin announced a partial military mobilization. The mobilization of 300,000 people signaled to Russians and the international community that Putin did not intend to end the war anytime soon. This period allows the study to examine whether journalists continued to invoke Dugin when explaining Russia’s wartime aims. November 26, 2026, is the cutoff for the article collection.
+
+The chart below shows the number of articles collected for each period.
 
 ![Periodical Grouping of Articles Covering Aleksandr Dugin](charts/rq2/dugin_periods.png)
 
