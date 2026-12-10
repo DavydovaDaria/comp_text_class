@@ -145,11 +145,11 @@ Another group of terms casts Dugin as a mentor. Expressions such as **ideologue*
 
 We counted occurrences of these and other terms in articles that mentioned Dugin. Our analysis did not require the terms to refer specifically to him, so some may describe other people mentioned in the same articles. The frequency of these terms across a large corpus, together with the attention the articles devote to Dugin, makes it more likely that many of the occurrences refer to him.
 
+```{r}
+#| include: false
 # Clean text
 
 ### Import large DF from a Google Drive
-```{r}
-#| include: false
 text <- articles_df |>
   clean_names() |>
   as.data.frame()
@@ -211,9 +211,9 @@ text_clean <- text |>
   select(-line, -body_start, -body_end)
 ```
 
-#KWIC
 ```{r}
 #| include: false
+# KWIC
 # Create a corpus using the 'sentence' column as the text field
 my_corpus <- corpus(text_clean, text_field = "sentence") # build a new corpus from the texts
 head(my_corpus)
@@ -237,11 +237,41 @@ pattern <- quanteda_test2_fin %>%
 write.csv(pattern, "pattern.csv")
 ```
 
-![How Media Outlets Described Aleksandr Dugin](https://datawrapper.dwcdn.net/Wby1F/2/?dark=true)
+<div style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;">
+<iframe title="How Media Outlets Described Aleksandr Dugin (2013-2026)" aria-label="Pie Chart" id="datawrapper-chart-Wby1F" src="https://datawrapper.dwcdn.net/Wby1F/2/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="448" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+</div>
 
-Among these expressions, we were particularly interested in **Putin’s brain** (n = 56), which emphasizes the influence attributed to Dugin and his ideas on the Russian president. The phrase recurs throughout the corpus and is used exclusively to refer to Dugin. As the figure shows, it first appeared in our corpus in 2014, when Russia’s annexation of Crimea drew particular attention to Dugin. It then appeared sporadically before peaking in 2021 and 2022, in the lead-up to and early stages of Russia’s full-scale invasion of Ukraine. Some scholars who study Dugin argue that his ideology laid the groundwork for Putin’s invasion. Media interest in Dugin was particularly high in 2021 and 2022, when journalists used the phrase **Putin’s brain** a combined 47 times, the highest total in the corpus for any two-year period.
+Among these expressions, we were particularly interested in **Putin’s brain** (n = 56), which emphasizes the influence attributed to Dugin and his ideas on the Russian president. The phrase recurs throughout the corpus and is used exclusively to refer to Dugin. As the figure shows, it first appeared in our corpus in 2014, when Russia’s annexation of Crimea drew particular attention to Dugin. It then appeared sporadically before peaking in 2022, in the lead-up to and early stages of Russia’s full-scale invasion of Ukraine. Some scholars who study Dugin argue that his ideology laid the groundwork for Putin’s invasion. Media interest in Dugin was particularly high in  2022, when journalists used the phrase **Putin’s brain** 38 times, the highest total in the corpus.
 
-![Use of the Label "Putin's Brain"](charts/rq1/putins_brain.png)
+
+```{r}
+#| include: false
+#Putin's Brain by Year - with help of ChatGPT
+putin_brain_by_year <- text_clean |>
+  filter(!is.na(published_date), !is.na(filename)) |>
+  mutate(
+    year = year(published_date),
+    hit = str_detect(
+      sentence,
+      regex("\\bputin\\s*['’‘ʼ]\\s*s\\s+brain\\b", ignore_case = TRUE)
+    )
+  ) |>
+  group_by(year, filename) |>
+  summarise(uses_label = any(hit, na.rm = TRUE), .groups = "drop") |>
+  group_by(year) |>
+  summarise(
+    total_articles = n(),
+    articles_with_label = sum(uses_label),
+    .groups = "drop"
+  ) |>
+  arrange(year)
+
+write.csv(putin_brain_by_year, "putin_brain_by_year.csv")
+```
+
+<div style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;">
+<iframe title="Use of the Label “Putin’s Brain”" aria-label="Line chart" id="datawrapper-chart-xAUZT" src="https://datawrapper.dwcdn.net/xAUZT/2/?dark=true/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="479" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+</div>
 
 ## Sentiment And Profanity
 
