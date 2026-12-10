@@ -102,10 +102,6 @@ ul.task-list li input[type="checkbox"] {
 <p>For this research, we selected articles with at least three references to Dugin (n = 505). This allowed us to collect a more focused dataset, primarily on Dugin, his ideology, and his influence on Kremlin politics. Most articles contained under 5,000 words, while about 20% were long reads of up to 17,000 words.</p>
 <script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
 <div class="cell">
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: Removed 307 rows containing missing values or values outside the scale range
-(`geom_point()`).</code></pre>
-</div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -118,7 +114,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="countries-represented-in-the-collection" class="level1">
 <h1>Countries Represented in the Collection</h1>
 <p>More than a third (n = 130) of the articles were published by U.S. media outlets. The United Kingdom ranked second (n = 89), and Mexico ranked third (n = 44). The rest of the articles were published in about 40 other countries in North America, Europe, Asia, Africa, and Australia. These proportions show how much attention media outlets in different countries gave Dugin and Russian foreign policy within our dataset. We would expect Ukraine to rank higher, since Dugin frequently discusses this country in the context of Russian politics. However, the dataset contains only one article from a Ukrainian outlet. This may be because Nexis Uni, the platform where we collected the dataset, has limited coverage of Ukrainian media outlets. Another possible reason is that most Ukrainian media outlets publish in Ukrainian or Russian. If the dataset was limited to English-language articles, the small number of English-language outlets based in Ukraine may also help explain why so few articles from Ukraine were included. Few English-language publications are based in Ukraine, and their capacity to cover Russian traditionalist ideology is limited.</p>
-<iframe title="Countries Represented in the Collection of Articles Mentioning Aleksandr Dugin (2013–2026)" aria-label="Choropleth map" id="datawrapper-chart-V3DbS" src="https://datawrapper.dwcdn.net/V3DbS/4/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="436" data-external="1">
+<iframe title="Countries Represented in the Collection of Articles Mentioning Aleksandr Dugin (2013–2026)" aria-label="Choropleth map" id="datawrapper-chart-V3DbS" src="https://datawrapper.dwcdn.net/V3DbS/5/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="436" data-external="1">
 </iframe>
 </section>
 <section id="research-questions" class="level1">
@@ -134,9 +130,15 @@ ul.task-list li input[type="checkbox"] {
 <p>The computational analysis identified a wide range of labels and metaphors used by journalists in articles mentioning Dugin. These included direct descriptions of his views and ideology, such as <strong>right</strong> (n = 1,242) and <strong>conservative</strong> (n = 258), as well as more figurative, indirect, and less frequent terms, such as <strong>evil</strong> (n = 100), <strong>mystic</strong> (n = 62), and <strong>monk</strong> (n = 16). Although these terms occurred less frequently than direct descriptions of Dugin’s political views, even 25 or 56 occurrences in a corpus of 505 articles would correspond to roughly 5–11% of the articles if each occurrence appeared in a different article. That is a substantial share for figurative epithets. Taken together, these labels portray Dugin as a sinister, wise, and influential figure drawn to fascism, the occult, and other ideas or practices presented in negative terms.</p>
 <p>Another group of terms casts Dugin as a mentor. Expressions such as <strong>ideologue</strong> (n = 105), <strong>adviser</strong> (n = 81), <strong>Putin’s brain</strong>(n = 56), <strong>guru</strong> (n = 25), and <strong>mentor</strong> (n = 12) suggest that journalists portray him as a thinker who shapes other people’s views. The phrase Putin’s brain explicitly identifies Putin as the person Dugin is portrayed as influencing. The articles show that journalists ascribe this degree of influence to Dugin, while the question of whether he actually influences the Russian president remains open. Putin’s surname also appears 2,086 times in the corpus of articles about Dugin, more often than all the other labels and descriptors combined. This frequency should be interpreted in context. Putin has been in power in Russia for roughly 26 years and is the most frequently mentioned Russian figure in the Western press. Moreover, most of the corpus dates from the periods of the war in Donbas and the full-scale invasion of Ukraine, both of which Putin initiated. His frequent appearance in these articles is therefore unsurprising.</p>
 <p>We counted occurrences of these and other terms in articles that mentioned Dugin. Our analysis did not require the terms to refer specifically to him, so some may describe other people mentioned in the same articles. The frequency of these terms across a large corpus, together with the attention the articles devote to Dugin, makes it more likely that many of the occurrences refer to him.</p>
+</section>
+<section id="clean-text" class="level1">
+<h1>Clean text</h1>
+<section id="import-large-df-from-a-google-drive" class="level3">
+<h3 class="anchored" data-anchor-id="import-large-df-from-a-google-drive">Import large DF from a Google Drive</h3>
+<p>#KWIC</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="charts/rq1/descriptions.png" class="img-fluid figure-img"></p>
+<p><img src="https://datawrapper.dwcdn.net/Wby1F/2/?dark=true.png" class="img-fluid figure-img"></p>
 <figcaption>How Media Outlets Described Aleksandr Dugin</figcaption>
 </figure>
 </div>
@@ -147,6 +149,7 @@ ul.task-list li input[type="checkbox"] {
 <figcaption>Use of the Label “Putin’s Brain”</figcaption>
 </figure>
 </div>
+</section>
 <section id="sentiment-and-profanity" class="level2">
 <h2 class="anchored" data-anchor-id="sentiment-and-profanity">Sentiment And Profanity</h2>
 <p>The tone of coverage of Dugin is relatively mild. This is to be expected given that the study focused on journalistic texts. Professional news outlets generally maintain a restrained tone regardless of their stance toward the person they cover.</p>

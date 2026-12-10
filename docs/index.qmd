@@ -94,13 +94,13 @@ library(formattable)
 
 ```{r}
 #| include: false
-dugin <- read_csv("articles_df.csv") |> 
+articles_df <- read_csv("articles_df.csv") |> 
   clean_names()
 ```
 
 ```{r}
-#| include: false #asked GPT
-textdata <- dugin %>% 
+#| include: false
+textdata <- articles_df %>% 
   select(filename, sentence, published_date, word_count) %>% 
   as.data.frame() %>% 
   rename(doc_id = filename, text= sentence) %>%
@@ -112,12 +112,12 @@ textdata %>%
   ggplot(aes(x=year)) +
   geom_point(aes(y=word_count), stroke=5, color = "#b5270f") +
   scale_y_continuous(
-    name = "Word count", limits=c(0, 13000))+
+    name = "Word count", limits=c(0, 18000))+
   #scale_y_continuous(labels = scales::percent) +
   labs(
     title = "Dugin Coverage by Word Count",
     x = "Year",
-    caption = "source: Nexis Uni Data - By: Daria Davydova"
+    caption = "N=505 articles. Source: Nexis Uni Data. Graphic by Daria Davydova, 12/05/2026"
   )
 ```
 
@@ -125,7 +125,7 @@ textdata %>%
 
 More than a third (n = 130) of the articles were published by U.S. media outlets. The United Kingdom ranked second (n = 89), and Mexico ranked third (n = 44). The rest of the articles were published in about 40 other countries in North America, Europe, Asia, Africa, and Australia. These proportions show how much attention media outlets in different countries gave Dugin and Russian foreign policy within our dataset. We would expect Ukraine to rank higher, since Dugin frequently discusses this country in the context of Russian politics. However, the dataset contains only one article from a Ukrainian outlet. This may be because Nexis Uni, the platform where we collected the dataset, has limited coverage of Ukrainian media outlets. Another possible reason is that most Ukrainian media outlets publish in Ukrainian or Russian. If the dataset was limited to English-language articles, the small number of English-language outlets based in Ukraine may also help explain why so few articles from Ukraine were included. Few English-language publications are based in Ukraine, and their capacity to cover Russian traditionalist ideology is limited.
 
-<iframe title="Countries Represented in the Collection of Articles Mentioning Aleksandr Dugin (2013–2026)" aria-label="Choropleth map" id="datawrapper-chart-V3DbS" src="https://datawrapper.dwcdn.net/V3DbS/4/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="436" data-external="1">
+<iframe title="Countries Represented in the Collection of Articles Mentioning Aleksandr Dugin (2013–2026)" aria-label="Choropleth map" id="datawrapper-chart-V3DbS" src="https://datawrapper.dwcdn.net/V3DbS/5/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="436" data-external="1">
 
 </iframe>
 
@@ -145,7 +145,99 @@ Another group of terms casts Dugin as a mentor. Expressions such as **ideologue*
 
 We counted occurrences of these and other terms in articles that mentioned Dugin. Our analysis did not require the terms to refer specifically to him, so some may describe other people mentioned in the same articles. The frequency of these terms across a large corpus, together with the attention the articles devote to Dugin, makes it more likely that many of the occurrences refer to him.
 
-![How Media Outlets Described Aleksandr Dugin](charts/rq1/descriptions.png)
+# Clean text
+
+### Import large DF from a Google Drive
+```{r}
+#| include: false
+text <- articles_df |>
+  clean_names() |>
+  as.data.frame()
+
+# Clean and extract just the body text
+begin <- "Body"
+end <- "End of Document"
+
+text_clean <- text |> 
+  mutate(sentence = str_squish(sentence)) |> 
+  group_by(filename) |>
+  mutate(
+    line       = row_number(),
+    # body starts after the "Body" line (defaults to 0 if "Body" isn't found)
+    body_start = coalesce(which(sentence == begin)[1], 0L),
+    # body ends at "End of Document" (or end of group if not found)
+    body_end   = coalesce(which(str_detect(sentence, regex(end, ignore_case = TRUE)))[1], n() + 1L)
+  ) |>
+  filter(line > body_start, line < body_end) |>
+  ungroup() |>
+  filter(!is.na(sentence), sentence != "") |>
+  # cuts any leftover boilerplate lines inside the body
+  filter(!str_detect(sentence, regex(paste(
+    "^Link to (image|the original story)",
+    "^Access PDF version",
+    "^Click here for updates",
+    "^ABSTRACT$",
+    "^Dive Brief:?$",
+    "^\\[Sign up for",
+    "^For the latest news, weather",
+    "^Name | Program | LIST",
+    "^Load-Date:",
+    "^SECTION",
+    "^Unique ID",
+    "^Russia: Part 1 | CA-SEMA",
+    "^Program: UKRAINE-EO13660",
+    "^Program: UA-SA1644",
+    "^Name:",
+    "^Created by",
+    "^Id.", 
+    "^Date of Birth:",
+    "^UKRAINE-EO13660 | US OFAC Specially Designated Nationals",
+    "^UA-SA1644 | National Security and Defense Council of Ukraine",
+    "^Correction",
+    "^Update \\d",
+    "^Date Designated:",
+    "^_+$",
+    "^Photo:",
+    "^TM & ©",
+    "Copyright|All rights reserved",
+    sep = "|"), ignore_case = TRUE))) |>
+  # drop short byline lines like "By Deidre McPhillips, CNN"
+  filter(!(str_detect(sentence, "^By [A-Z]") & str_length(sentence) < 60)) |>
+  # strip the Newstex prefix and any URLs sequentially on 'sentence'
+  mutate(
+    sentence = str_remove(sentence, "^.*Delivered by Newstex\\)\\s*"),
+    sentence = str_remove_all(sentence, "https?://\\S+|www\\.\\S+")
+  ) |>
+  select(-line, -body_start, -body_end)
+```
+
+#KWIC
+```{r}
+#| include: false
+# Create a corpus using the 'sentence' column as the text field
+my_corpus <- corpus(text_clean, text_field = "sentence") # build a new corpus from the texts
+head(my_corpus)
+
+## kwic
+# Tokenize the corpus
+my_tokens <- tokens(my_corpus)
+
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test <- kwic(my_tokens, pattern = "fascist", valuetype = "regex") %>% 
+  as.data.frame()
+
+## kwic
+# Perform KWIC (Key Word in Context) search on the tokens
+quanteda_test2_fin <- kwic(my_tokens, phrase(c("putin", "putin's brain", "fascist", "anti-fascist", "evil", "ideologue", "neo-imperialist", "conservative", "adviser", "xenophobic", "antidemocratic", "anti-Western", "mentor", "nationalist", "right", "crazy", "madman", "guru", "shadowy", "regime", "supremacist", "apologist", "mystic", "monk", "beard")), window = 100, valuetype = "regex") %>% as.data.frame() 
+
+pattern <- quanteda_test2_fin %>%  
+  count(pattern) |> 
+  arrange(desc(n))
+
+write.csv(pattern, "pattern.csv")
+```
+
+![How Media Outlets Described Aleksandr Dugin](https://datawrapper.dwcdn.net/Wby1F/2/?dark=true)
 
 Among these expressions, we were particularly interested in **Putin’s brain** (n = 56), which emphasizes the influence attributed to Dugin and his ideas on the Russian president. The phrase recurs throughout the corpus and is used exclusively to refer to Dugin. As the figure shows, it first appeared in our corpus in 2014, when Russia’s annexation of Crimea drew particular attention to Dugin. It then appeared sporadically before peaking in 2021 and 2022, in the lead-up to and early stages of Russia’s full-scale invasion of Ukraine. Some scholars who study Dugin argue that his ideology laid the groundwork for Putin’s invasion. Media interest in Dugin was particularly high in 2021 and 2022, when journalists used the phrase **Putin’s brain** a combined 47 times, the highest total in the corpus for any two-year period.
 
