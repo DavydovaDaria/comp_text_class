@@ -331,6 +331,10 @@ write.csv(sentiment, "sentiment.csv")
 <iframe title="Most Positive and Most Negative Sentences Mentioning
 Aleksandr Dugin" aria-label="Bar Chart" id="datawrapper-chart-lF3t6" src="https://datawrapper.dwcdn.net/lF3t6/2/?dark=true/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="608" data-external="1">
 </iframe>
+
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
 :::
 
 In addition to the sentiment level, which measures the overall tone of sentences, we examined the profanity level, which measures the proportion of matches to a profanity dictionary. As with sentiment, we did not expect to find explicit language in journalistic texts because its use is inconsistent with journalistic standards and, when it does occur, it is more likely to appear in quotations. However, the computational analysis identified several sentences mentioning Dugin that contained up to three words flagged by the profanity dictionary.
@@ -367,6 +371,10 @@ top_negative_prof |>
 ::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
 <iframe title="The Most Profane Sentences Mentioning Aleksandr Dugin" aria-label="Table" id="datawrapper-chart-FGRyX" src="https://datawrapper.dwcdn.net/FGRyX/2/?dark=true/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="529" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
 </iframe>
+
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
 :::
 
 ## Bigrams
@@ -424,6 +432,11 @@ write.csv(bigrams_top_short, "bigrams_top_short.csv")
 
 ::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
 <iframe title="Bigrams in Articles Mentioning Aleksandr Dugin (2013–2026)" aria-label="Bar Chart" id="datawrapper-chart-dLemF" src="https://datawrapper.dwcdn.net/dLemF/1/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="392" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+</iframe>
+
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
 :::
 
 For the second table, we cut off the top bigrams, as well as excluded personal names and political titles (**Vladimir Putin**, **russian president**), along with frequently occurring geographic names (**Russian Federation**, **Eastern Europe**). The aim was to identify which ideas and themes recur most often in articles about Dugin. The remaining bigrams include ideological terms (**neo eurasianism**, **anti liberal**, **anti semitic**), references to Russian institutions and values (**orthodox church**, **russian military**, **traditional values**), terms related to racist violence and hate crimes (**racist violence**, **hate crime**), and labels suggesting influence over Russia’s president (**Putin’s brain**, **Putin’s Rasputin**). Taken together, these patterns show how the coverage associates Dugin with radical ideas and invokes his perceived influence on Russia’s leadership.
