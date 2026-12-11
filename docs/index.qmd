@@ -203,6 +203,7 @@ text_clean <- text |>
     sep = "|"), ignore_case = TRUE))) |>
   # drop short byline lines like "By Deidre McPhillips, CNN"
   filter(!(str_detect(sentence, "^By [A-Z]") & str_length(sentence) < 60)) |>
+  filter(!str_detect(sentence, "(?i)\\bnewstex\\b")) |>
   # strip the Newstex prefix and any URLs sequentially on 'sentence'
   mutate(
     sentence = str_remove(sentence, "^.*Delivered by Newstex\\)\\s*"),
@@ -326,54 +327,104 @@ sentiment <- bind_rows(top_negative, top_positive) |>
 write.csv(sentiment, "sentiment.csv")
 ```
 
+::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
 <iframe title="Most Positive and Most Negative Sentences Mentioning
-Aleksandr Dugin" aria-label="Bar Chart" id="datawrapper-chart-lF3t6" src="https://datawrapper.dwcdn.net/lF3t6/2/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="608" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+Aleksandr Dugin" aria-label="Bar Chart" id="datawrapper-chart-lF3t6" src="https://datawrapper.dwcdn.net/lF3t6/2/?dark=true/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="608" data-external="1">
+</iframe>
+:::
 
 In addition to the sentiment level, which measures the overall tone of sentences, we examined the profanity level, which measures the proportion of matches to a profanity dictionary. As with sentiment, we did not expect to find explicit language in journalistic texts because its use is inconsistent with journalistic standards and, when it does occur, it is more likely to appear in quotations. However, the computational analysis identified several sentences mentioning Dugin that contained up to three words flagged by the profanity dictionary.
 
 Most of the sentences with the highest profanity scores ranked highly because they used the word “Nazi,” both in sentences describing Dugin’s interests and views and in direct quotations from him. Some sentences also received high profanity scores because the dictionary flagged terms related to LGBT topics. In particular, the texts included terms such as **lesbian** (referring to Dugin’ex-wife, Evgeniya Debryanskaya), **homophobic** (referring to Dugin’s attitude toward LGBT people), **bisexual**, **gay porn**, and **queer**, among others. Thus, the terms flagged by the profanity dictionary again described either ideas to which Dugin’s views are compared (Nazism) or ideas he openly opposes (LGBT topics).
 
-# Word Frequencies
-
-# Tokenize the column
 
 ```{r}
-dugin_token <- dugin %>%
-   unnest_tokens(word, sentence)
+#| include: false
+
+#profanity - refined the code with ChatGPT
+sentences <- get_sentences(text_clean$sentence)
+
+dugin_profane1 <- profanity(sentences) |>
+  filter(profanity > 0) |>
+  mutate(sentence = mapply(
+  function(i, j) sentences[[i]][j],
+  element_id, sentence_id,
+  USE.NAMES = FALSE)) |>
+  arrange(desc(profanity))
+
+  dugin_prof <- dugin_profane1 |>
+  filter(str_detect(sentence, "Dugin"))
+
+top_negative_prof <- dugin_prof |>
+  filter(profanity > 0) |>
+  slice_max(profanity, n = 6)
+
+top_negative_prof |>
+  select(profanity, profanity_count, sentence) |>
+  write_csv("top_negative_prof.csv")
 ```
 
-#Rob, I tried all the variations with the class exercise code for profanity, but it didn't find anything valuable. But when I asked GPT for a code, the findings were much better. So, I'm using it here.
-
-#profanity
-
-```{r message=FALSE, warning=FALSE}
-sentences <- sentimentr::get_sentences(as.character(text_clean$sentence))
-
-dugin_profane <- sentimentr::profanity(sentences) %>%
-  dplyr::mutate(sentence = mapply(
-    function(i, j) sentences[[i]][j],
-    element_id, sentence_id,
-    USE.NAMES = FALSE
-  )) %>%
-  dplyr::filter(profanity_count > 0) %>%
-  dplyr::arrange(dplyr::desc(profanity_count))
-
-View(dugin_profane)
-```
-
-#What is the most profane sentence?
-
-```{r}
-dugin_profane$sentence[620]
-```
-
-![Most Profane Sentences Mentioning Aleksandr Dugin](charts/rq1/profane_dark.png)
+::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
+<iframe title="The Most Profane Sentences Mentioning Aleksandr Dugin" aria-label="Table" id="datawrapper-chart-FGRyX" src="https://datawrapper.dwcdn.net/FGRyX/2/?dark=true/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="529" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+</iframe>
+:::
 
 ## Bigrams
 
 Bigrams are pairs of consecutive words in a text. The two tables below show the most frequent bigrams in the full dataset. The first table gives the overall rankings. As expected, **Aleksandr Dugin** ranks first because his name was used to select the articles. It is followed by **Vladimir Putin**, Russia’s president and a central figure in the war in Ukraine. The names of Dugin’s daughter, **Darya Dugina**, who was killed in 2022, and the U.S. President **Donald Trump** also appear among the most frequent pairs. Many of the other bigrams point to topics and ideas associated with Dugin (**white supremacists**, **nuclear weapons**), historical entities (**Soviet Union**), and international relations (**Cold War**, **foreign policy**).
 
-![Bigrams in Articles Mentioning Aleksandr Dugin](charts/rq1/bigrams_full1.png)
+```{r}
+#| include: false
+# Bigrams
+
+# Tokenize the  column
+dugin_token <- text_clean %>%
+   unnest_tokens(word, sentence)
+
+#Remove stopwords and count the words
+data(stop_words)
+
+stopwords <- stop_words
+stopwords
+
+stories_tokenized <- dugin_token %>%
+  anti_join(stop_words, by = c("word" = "word")) %>%
+  filter(word != "temp_file") %>%
+  filter(word != "stories_corpus") %>%
+  filter(!grepl('[0-9]', word))
+
+story_word <- stories_tokenized %>%
+  count(word, sort=TRUE)
+
+head(story_word)
+
+bigrams <- text_clean %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+
+#Filter out stop words.
+bigrams1 <- bigrams %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2 <- bigrams1 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+head(bigrams2, 100)
+
+bigrams_top <- bigrams2 %>% 
+  mutate(pairs = paste(word1, word2, sep = " "))%>%
+  filter(n >85)
+
+bigrams_top_short <- bigrams_top %>% 
+  select(pairs, n)
+
+write.csv(bigrams_top_short, "bigrams_top_short.csv")
+```
+
+::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
+<iframe title="Bigrams in Articles Mentioning Aleksandr Dugin (2013–2026)" aria-label="Bar Chart" id="datawrapper-chart-dLemF" src="https://datawrapper.dwcdn.net/dLemF/1/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="392" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+:::
 
 For the second table, we cut off the top bigrams, as well as excluded personal names and political titles (**Vladimir Putin**, **russian president**), along with frequently occurring geographic names (**Russian Federation**, **Eastern Europe**). The aim was to identify which ideas and themes recur most often in articles about Dugin. The remaining bigrams include ideological terms (**neo eurasianism**, **anti liberal**, **anti semitic**), references to Russian institutions and values (**orthodox church**, **russian military**, **traditional values**), terms related to racist violence and hate crimes (**racist violence**, **hate crime**), and labels suggesting influence over Russia’s president (**Putin’s brain**, **Putin’s Rasputin**). Taken together, these patterns show how the coverage associates Dugin with radical ideas and invokes his perceived influence on Russia’s leadership.
 
