@@ -237,12 +237,17 @@ pattern <- quanteda_test2_fin %>%
 write.csv(pattern, "pattern.csv")
 ```
 
-<div style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;">
-<iframe title="How Media Outlets Described Aleksandr Dugin (2013-2026)" aria-label="Pie Chart" id="datawrapper-chart-Wby1F" src="https://datawrapper.dwcdn.net/Wby1F/2/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="448" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
-</div>
+::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
+<iframe title="How Media Outlets Described Aleksandr Dugin (2013-2026)" aria-label="Pie Chart" id="datawrapper-chart-Wby1F" src="https://datawrapper.dwcdn.net/Wby1F/2/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="448" data-external="1">
 
-Among these expressions, we were particularly interested in **Putin’s brain** (n = 56), which emphasizes the influence attributed to Dugin and his ideas on the Russian president. The phrase recurs throughout the corpus and is used exclusively to refer to Dugin. As the figure shows, it first appeared in our corpus in 2014, when Russia’s annexation of Crimea drew particular attention to Dugin. It then appeared sporadically before peaking in 2022, in the lead-up to and early stages of Russia’s full-scale invasion of Ukraine. Some scholars who study Dugin argue that his ideology laid the groundwork for Putin’s invasion. Media interest in Dugin was particularly high in  2022, when journalists used the phrase **Putin’s brain** 38 times, the highest total in the corpus.
+</iframe>
 
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
+:::
+
+Among these expressions, we were particularly interested in **Putin’s brain** (n = 56), which emphasizes the influence attributed to Dugin and his ideas on the Russian president. The phrase recurs throughout the corpus and is used exclusively to refer to Dugin. As the figure shows, it first appeared in our corpus in 2014, when Russia’s annexation of Crimea drew particular attention to Dugin. It then appeared sporadically before peaking in 2022, in the lead-up to and early stages of Russia’s full-scale invasion of Ukraine. Some scholars who study Dugin argue that his ideology laid the groundwork for Putin’s invasion. Media interest in Dugin was particularly high in 2022, when journalists used the phrase **Putin’s brain** 38 times, the highest total in the corpus.
 
 ```{r}
 #| include: false
@@ -269,9 +274,15 @@ putin_brain_by_year <- text_clean |>
 write.csv(putin_brain_by_year, "putin_brain_by_year.csv")
 ```
 
-<div style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;">
-<iframe title="Use of the Label “Putin’s Brain”" aria-label="Line chart" id="datawrapper-chart-xAUZT" src="https://datawrapper.dwcdn.net/xAUZT/2/?dark=true/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="479" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
-</div>
+::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
+<iframe title="Use of the Label “Putin’s Brain”" aria-label="Line chart" id="datawrapper-chart-xAUZT" src="https://datawrapper.dwcdn.net/xAUZT/2/?dark=true/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="479" data-external="1">
+
+</iframe>
+
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
+:::
 
 ## Sentiment And Profanity
 
@@ -303,11 +314,11 @@ dugin_sentences <- detailed_sentences |>
 
 top_negative <- dugin_sentences |>
   filter(sentiment < 0) |>
-  slice_min(sentiment, n = 10)
+  slice_min(sentiment, n = 6)
 
 top_positive <- dugin_sentences |>
   filter(sentiment > 0) |>
-  slice_max(sentiment, n = 10)
+  slice_max(sentiment, n = 6)
 
 sentiment <- bind_rows(top_negative, top_positive) |>
   select(sentence, sentiment)
@@ -315,7 +326,8 @@ sentiment <- bind_rows(top_negative, top_positive) |>
 write.csv(sentiment, "sentiment.csv")
 ```
 
-![Most Positive and Most Negative Sentences Mentioning Aleksandr Dugin](https://datawrapper.dwcdn.net/yXHmw/2/)
+<iframe title="Most Positive and Most Negative Sentences Mentioning
+Aleksandr Dugin" aria-label="Bar Chart" id="datawrapper-chart-lF3t6" src="https://datawrapper.dwcdn.net/lF3t6/2/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="608" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
 
 In addition to the sentiment level, which measures the overall tone of sentences, we examined the profanity level, which measures the proportion of matches to a profanity dictionary. As with sentiment, we did not expect to find explicit language in journalistic texts because its use is inconsistent with journalistic standards and, when it does occur, it is more likely to appear in quotations. However, the computational analysis identified several sentences mentioning Dugin that contained up to three words flagged by the profanity dictionary.
 
@@ -323,15 +335,17 @@ Most of the sentences with the highest profanity scores ranked highly because th
 
 # Word Frequencies
 
-# Tokenize the  column
+# Tokenize the column
+
 ```{r}
 dugin_token <- dugin %>%
    unnest_tokens(word, sentence)
 ```
 
-#Rob, I tried all the variations with the class exercise code for profanity, but it didn't find anything valuable. But when I asked GPT for a code, the findings were much better. So, I'm using it here.  
+#Rob, I tried all the variations with the class exercise code for profanity, but it didn't find anything valuable. But when I asked GPT for a code, the findings were much better. So, I'm using it here.
 
 #profanity
+
 ```{r message=FALSE, warning=FALSE}
 sentences <- sentimentr::get_sentences(as.character(text_clean$sentence))
 
@@ -347,8 +361,8 @@ dugin_profane <- sentimentr::profanity(sentences) %>%
 View(dugin_profane)
 ```
 
-
 #What is the most profane sentence?
+
 ```{r}
 dugin_profane$sentence[620]
 ```
