@@ -428,6 +428,39 @@ The chart below shows the number of articles collected for each period.
 
 ![The Full-Scale Invasion of Ukraine: Main Phase](charts/rq2/bigrams6.png)
 
+```{r}
+#| include: false
+#### Categorize periods
+dugin_periods <- text_clean %>% 
+  mutate(period = case_when(
+        published_date <= "2014-02-28" ~ "1.Before The Crimea Annexation and the War in Donbas, until February 2014",
+        published_date >= "2014-03-01" & published_date <= "2015-02-28" ~ "2.The Crimea Annexation, the War in Donbas Beginning, March 2014 - February 2015",
+        published_date >= "2015-03-01" & published_date <= "2022-02-23" ~ "3.The War Conflict in Donbas after 2015, March 2015 - February 23, 2022",
+        published_date >= "2022-02-24" & published_date <= "2022-08-19" ~ "4.Beginning of The Full-Scale Invasion of Ukraine, February 24, 2022 - August 19, 2022",
+        published_date >= "2022-08-20" & published_date <= "2022-09-20" ~ "5.Darya Dugina’s Assassination, August 20, 2022 - September 20, 2022",
+        published_date >= "2022-09-21" ~ "6.The Full-Scale Invasion of Ukraine Main Phase, September 21, 2022 - November 26, 2026",
+         ))
+
+dugin_periods |> 
+  count(period)
+```
+
+```{r}
+dugin_periods |> 
+  distinct(filename, .keep_all = TRUE) |> 
+  count(period) |> 
+  ggplot(aes(x = period, y = n)) +
+  ylab("Count of articles by period") +
+  xlab("") +
+  geom_col(fill = "#a10001") +
+  scale_x_discrete( #added this line with ChatGPT
+    labels = function(x) stringr::str_wrap(x, width = 15)
+  ) +
+  labs(title = "Periodical Grouping of Articles Covering Aleksandr Dugin",
+       subtitle = "Articles Published by the Foreign Media Outlets",
+       caption = "N=505 articles. Source: Nexis Uni. Data Graphic by Daria Davydova, University of Maryland. 12/05/2026")
+```
+
 # Conclusion
 
 This study shows that Alexander Dugin’s media image shifted sharply after 2014. Before Russia’s annexation of Crimea, he was often portrayed as a marginal, eccentric, or radical thinker. After 2014, and especially after the full-scale invasion of Ukraine in 2022, foreign journalists increasingly connected Dugin’s neo-Eurasianist ideas to the Kremlin’s foreign policy and the war in Ukraine. The label “Putin’s brain” became the most visible expression of this shift. Yet the phrase works more as a media label than as a proven description of Dugin’s real political role. It simplifies the complex relationship between ideology, authoritarian power, and war by presenting Dugin as the intellectual source of Putin’s actions. Ultimately, Dugin’s personal influence on Putin remains unproven and probably overstated. But his ideological relevance is harder to dismiss. Even if Dugin is not literally “Putin’s brain,” many of his long-standing ideas – anti-Western civilizational conflict, Russian imperial restoration, and the denial of Ukraine’s independent future – have moved from the radical margins into the language of Russian state power.
