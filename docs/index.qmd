@@ -439,9 +439,15 @@ write.csv(bigrams_top_short, "bigrams_top_short.csv")
 ```
 :::
 
-For the second table, we cut off the top bigrams, as well as excluded personal names and political titles (**Vladimir Putin**, **russian president**), along with frequently occurring geographic names (**Russian Federation**, **Eastern Europe**). The aim was to identify which ideas and themes recur most often in articles about Dugin. The remaining bigrams include ideological terms (**neo eurasianism**, **anti liberal**, **anti semitic**), references to Russian institutions and values (**orthodox church**, **russian military**, **traditional values**), terms related to racist violence and hate crimes (**racist violence**, **hate crime**), and labels suggesting influence over Russia’s president (**Putin’s brain**, **Putin’s Rasputin**). Taken together, these patterns show how the coverage associates Dugin with radical ideas and invokes his perceived influence on Russia’s leadership.
+For the second table, we manually cut off the top bigrams, as well as excluded personal names and political titles (**Vladimir Putin**, **russian president**), along with frequently occurring geographic names (**Russian Federation**, **Eastern Europe**). The aim was to identify which ideas and themes recur most often in articles about Dugin. The remaining bigrams include ideological terms (**neo eurasianism**, **anti liberal**, **anti semitic**), references to Russian institutions and values (**orthodox church**, **russian military**, **traditional values**), terms related to racist violence and hate crimes (**racist violence**, **hate crime**), and labels suggesting influence over Russia’s president (**Putin’s brain**, **Putin’s Rasputin**). Taken together, these patterns show how the coverage associates Dugin with radical ideas and invokes his perceived influence on Russia’s leadership.
 
-![Most Frequent Bigrams in Articles Mentioning Aleksandr Dugin (2013-2026), Excluding Names and Titles](charts/rq1/bigrams_nonames4.png)
+::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
+<iframe title="Most Frequent Bigrams in Articles Mentioning Aleksandr Dugin (2013–2026), Excluding Names and Titles" aria-label="Bar Chart" id="datawrapper-chart-s7zUf" src="https://datawrapper.dwcdn.net/s7zUf/5/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="660" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
+:::
 
 ## Topic Modeling
 
