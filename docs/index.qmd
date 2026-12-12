@@ -1133,8 +1133,7 @@ We have divided the dataset into six periods:
 
 The chart below shows the number of articles collected for each period.
 
-```{r}
-#| include: false
+```{r include=FALSE}
 #### Categorize periods
 dugin_periods <- text_clean %>% 
   mutate(period = case_when(
@@ -1158,7 +1157,9 @@ dugin_periods |>
   ylab("Count of articles by period") +
   xlab("") +
   geom_col(fill = "#a10001") +
-  scale_x_discrete( #added this line with ChatGPT
+  geom_text(aes(label = n), vjust = -0.4) + #added with ChatGPT
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) + 
+  scale_x_discrete(
     labels = function(x) stringr::str_wrap(x, width = 15)
   ) +
   labs(title = "Periodical Grouping of Articles Covering Aleksandr Dugin",
@@ -1168,18 +1169,306 @@ dugin_periods |>
 
 ## **Most Frequent Bigrams by Period**
 
-![Before The Crimea Annexation and The Donbas War](charts/rq2/bigrams1.png)
+```{r include=FALSE}
+# Content break up into  periods
+first <- dugin_periods |> 
+  filter(period == "1.Before The Crimea Annexation and the War in Donbas, until February 2014")
 
-![The Crimea Annexation and the Beginning of the Donbas War](charts/rq2/bigrams2.png)
+second <- dugin_periods |> 
+  filter(period == "2.The Crimea Annexation, the War in Donbas Beginning, March 2014 - February 2015")
 
-![The Donbas War since 2015](charts/rq2/bigrams3.png)
+third <- dugin_periods |> 
+  filter(period == "3.The War Conflict in Donbas after 2015, March 2015 - February 23, 2022")
 
-![Beginning of the Full-Scale Invasion of Ukraine](charts/rq2/bigrams4.png)
+fourth <- dugin_periods |> 
+  filter(period == "4.Beginning of The Full-Scale Invasion of Ukraine, February 24, 2022 - August 19, 2022")
 
-![Darya Dugina's Assassination](charts/rq2/bigrams5.png)
+fifth <- dugin_periods |> 
+  filter(period == "5.Darya Dugina’s Assassination, August 20, 2022 - September 20, 2022")
 
-![The Full-Scale Invasion of Ukraine: Main Phase](charts/rq2/bigrams6.png)
+sixth <- dugin_periods |> 
+  filter(period == "6.The Full-Scale Invasion of Ukraine Main Phase, September 21, 2022 - November 26, 2026")
+```
 
+```{r include=FALSE}
+#1. Before The Crimea Annexation and the War in Donbas, until February 2014
+# Polarized Terms and Putin
+
+dugin_1 <- first |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+
+dugin_1 |> 
+  count(category)
+
+# Create Bigrams
+bigrams_1 <- dugin_1 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+
+#Filter out stop words.
+bigrams1_1 <- bigrams_1 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_1 <- bigrams1_1 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_1, 100)
+
+bigrams_top_1 <- bigrams2_1 %>% 
+  mutate(pairs = paste(word1, word2, sep = " "))%>%
+  filter(n >2)
+
+write.csv(bigrams_top_1, "bigrams_top_1.csv")
+```
+
+::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
+<iframe title="#1. Before The Crimea Annexation and The Donbas War" aria-label="Bar Chart" id="datawrapper-chart-ZAMsC" src="https://datawrapper.dwcdn.net/ZAMsC/2/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="224" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
+:::
+
+```{r include=FALSE}
+# 2.The Crimea Annexation, the War in Donbas Beginning, March 2014 - February 2015
+# Polarized Terms and Putin
+dugin_2 <- second |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+
+## Content analysis
+dugin_2 |> 
+  count(category)
+
+# Create Bigrams
+bigrams_2 <- dugin_2 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+
+#Filter out stop words.
+bigrams1_2 <- bigrams_2 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_2 <- bigrams1_2 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_2, 100)
+
+bigrams_top_2 <- bigrams2_2 %>% 
+  mutate(pairs = paste(word1, word2, sep = " "))%>%
+  filter(n >10)
+
+write.csv(bigrams_top_2, "bigrams_top_2.csv")
+```
+
+::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
+<iframe title="#2. The Crimea Annexation and the Beginning of the Donbas War" aria-label="Bar Chart" id="datawrapper-chart-QwdS4" src="https://datawrapper.dwcdn.net/QwdS4/1/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="513" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
+:::
+
+```{r include=FALSE}
+# 3.The War Conflict in Donbas after 2015, March 2015 - February 23, 2022
+# Polarized Terms and Putin
+dugin_3 <- third |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+
+## Content analysis
+dugin_3 |> 
+  count(category)
+
+# Create Bigrams
+bigrams_3 <- dugin_3 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+
+#Filter out stop words.
+bigrams1_3 <- bigrams_3 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_3 <- bigrams1_3 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_3, 100)
+
+bigrams_top_3 <- bigrams2_3 %>% 
+  mutate(pairs = paste(word1, word2, sep = " "))%>%
+  filter(n >30)
+
+write.csv(bigrams_top_3, "bigrams_top_3.csv")
+```
+
+::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
+<iframe title="# 3.The Donbas War since 2015" aria-label="Bar Chart" id="datawrapper-chart-PXMPr" src="https://datawrapper.dwcdn.net/PXMPr/1/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="512" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
+:::
+
+```{r include=FALSE}
+# 4.Beginning of The Full-Scale Invasion of Ukraine, February 24, 2022 - August 19, 2022
+# Polarized Terms and Putin
+dugin_4 <- fourth |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+
+# Content analysis
+dugin_4 |> 
+  count(category)
+
+# Create Bigrams
+bigrams_4 <- dugin_4 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+
+#Filter out stop words.
+bigrams1_4 <- bigrams_4 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_4 <- bigrams1_4 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_4, 100)
+
+bigrams_top_4 <- bigrams2_4 %>% 
+  mutate(pairs = paste(word1, word2, sep = " "))%>%
+  filter(n >30)
+
+write.csv(bigrams_top_4, "bigrams_top_4.csv")
+```
+
+::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
+<iframe title="#4. Beginning of the Full-Scale Invasion of Ukraine" aria-label="Bar Chart" id="datawrapper-chart-4ebio" src="https://datawrapper.dwcdn.net/4ebio/1/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="512" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
+:::
+
+```{r include=FALSE}
+# 5.Darya Dugina’s Assassination, August 20, 2022 - September 20, 2022
+# Polarized Terms and Putin
+dugin_5 <- fifth |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+
+## Content analysis
+dugin_5 |> 
+  count(category)
+
+# Create Bigrams
+bigrams_5 <- dugin_5 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+
+#Filter out stop words.
+bigrams1_5 <- bigrams_5 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_5 <- bigrams1_5 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_5, 100)
+
+bigrams_top_5 <- bigrams2_5 %>% 
+  mutate(pairs = paste(word1, word2, sep = " "))%>%
+  filter(n >30)
+
+write.csv(bigrams_top_5, "bigrams_top_5.csv")
+```
+
+::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
+<iframe title="#5. Darya Dugina’s Assassination" aria-label="Bar Chart" id="datawrapper-chart-v0YOu" src="https://datawrapper.dwcdn.net/v0YOu/1/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="440" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
+:::
+
+```{r include=FALSE}
+# 6.The Full-Scale Invasion of Ukraine Main Phase, September 21, 2022 - November 26, 2026
+# Polarized Terms and Putin
+dugin_6 <- sixth |> 
+  mutate(
+    # Check each condition independently
+    has_putin = if_else(str_detect(sentence, regex("Putin", ignore_case = TRUE)), "Putin", NA_character_),
+    has_polar = if_else(str_detect(sentence, regex("fascist|xenophobic|anti-Western|crazy|madman|supremacist|anti-democrat", ignore_case = TRUE)), "polarized_term", NA_character_)
+  ) %>%
+  # Combine non-NA terms into a single string separated by commas
+  unite("category", has_putin, has_polar, sep = ", ", na.rm = TRUE)
+
+## Content analysis
+dugin_6 |> 
+  count(category)
+
+# Create Bigrams
+bigrams_6 <- dugin_6 %>%
+  unnest_tokens(bigram, sentence, token = "ngrams", n = 2)
+
+#Filter out stop words.
+bigrams1_6 <- bigrams_6 %>%
+  filter(!is.na(bigram)) |> 
+  separate(bigram, c("word1", "word2"), sep = " ")
+
+bigrams2_6 <- bigrams1_6 %>%
+  filter(!word1 %in% stopwords$word) %>%
+  filter(!word2 %in% stopwords$word) |> 
+  count(word1, word2, sort = TRUE)
+
+head(bigrams2_6, 100)
+
+bigrams_top_6 <- bigrams2_6 %>% 
+  mutate(pairs = paste(word1, word2, sep = " "))%>%
+  filter(n >20)
+
+write.csv(bigrams_top_6, "bigrams_top_6.csv")
+```
+
+::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
+<iframe title="#6. The Full-Scale Invasion of Ukraine: Main Phase" aria-label="Bar Chart" id="datawrapper-chart-LuNmS" src="https://datawrapper.dwcdn.net/LuNmS/1/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="536" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
+:::
 
 # Conclusion
 
