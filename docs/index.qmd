@@ -1133,22 +1133,6 @@ We have divided the dataset into six periods:
 
 The chart below shows the number of articles collected for each period.
 
-![Periodical Grouping of Articles Covering Aleksandr Dugin](charts/rq2/dugin_periods.png)
-
-## **Most Frequent Bigrams by Period**
-
-![Before The Crimea Annexation and The Donbas War](charts/rq2/bigrams1.png)
-
-![The Crimea Annexation and the Beginning of the Donbas War](charts/rq2/bigrams2.png)
-
-![The Donbas War since 2015](charts/rq2/bigrams3.png)
-
-![Beginning of the Full-Scale Invasion of Ukraine](charts/rq2/bigrams4.png)
-
-![Darya Dugina's Assassination](charts/rq2/bigrams5.png)
-
-![The Full-Scale Invasion of Ukraine: Main Phase](charts/rq2/bigrams6.png)
-
 ```{r}
 #| include: false
 #### Categorize periods
@@ -1181,6 +1165,21 @@ dugin_periods |>
        subtitle = "Articles Published by the Foreign Media Outlets",
        caption = "N=505 articles. Source: Nexis Uni. Data Graphic by Daria Davydova, University of Maryland. 12/05/2026")
 ```
+
+## **Most Frequent Bigrams by Period**
+
+![Before The Crimea Annexation and The Donbas War](charts/rq2/bigrams1.png)
+
+![The Crimea Annexation and the Beginning of the Donbas War](charts/rq2/bigrams2.png)
+
+![The Donbas War since 2015](charts/rq2/bigrams3.png)
+
+![Beginning of the Full-Scale Invasion of Ukraine](charts/rq2/bigrams4.png)
+
+![Darya Dugina's Assassination](charts/rq2/bigrams5.png)
+
+![The Full-Scale Invasion of Ukraine: Main Phase](charts/rq2/bigrams6.png)
+
 
 # Conclusion
 
