@@ -128,7 +128,6 @@ We examine topics in the data over time by aggregating mean topic proportions pe
 #Articles per year
 
 ```{r}
-install.packages("formattable")
 articles_year <- textdata %>% 
   distinct(doc_id, .keep_all=TRUE) %>% 
   count(year) %>% 
@@ -136,7 +135,6 @@ articles_year <- textdata %>%
   mutate(pct_total= formattable::percent(pct_total)) %>% 
   arrange(desc(year))
 
-library(kableExtra)
 articles_year %>%
   kbl(caption = "Articles by Year (n=505, 11/11/2026)", font_size = 30) %>%
   kable_classic(full_width = F, html_font = "Cambria") %>% 
@@ -408,8 +406,8 @@ ggplot(vizDataFrame, aes(x=year, y=value, fill=category)) +
    #                           #"gray",
    #                           #"orange")) +
   labs(title = "Common Narratives in Dugin Coverage",
-       subtitle = "Six probable topics in Dugin Coverage. n=425",
-       caption = "Aggregate mean topic proportions per year Graphic by Daria Davydova, 11-11-2026")
+       subtitle = "Six topics in the articles mentioning Aleksandr Dugin, N=505",
+       caption = "N=505 articles. Source: Nexis Uni. Data Graphic by Daria Davydova, University of Maryland. 12/05/2026")
 
 ```
 
