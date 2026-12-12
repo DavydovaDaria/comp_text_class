@@ -408,7 +408,6 @@ ggplot(vizDataFrame, aes(x=year, y=value, fill=category)) +
   labs(title = "Common Narratives in Dugin Coverage",
        subtitle = "Six topics in the articles mentioning Aleksandr Dugin, N=505",
        caption = "N=505 articles. Source: Nexis Uni. Data Graphic by Daria Davydova, University of Maryland. 12/05/2026")
-
 ```
 
 ```{r}

@@ -45,7 +45,7 @@ For this research, we selected articles with at least three references to Dugin 
 #install.packages("sentimentr")
 #install.packages("lexicon")
 #install.packages("ggplot2")
-#topicmodeling
+#topic_modeling
 #install.packages("here")
 #install.packages("tm")
 #install.packages("topicmodels")
@@ -62,6 +62,9 @@ For this research, we selected articles with at least three references to Dugin 
 # remotes::install_github("rlesur/klippy")
 #install.packages("readtext")
 #install.packages("formattable")
+#ai_content_analysis
+#install.packages("ellmer")
+#install.packages("glue")
 
 library(tidyverse)
 library(tidytext)
@@ -91,7 +94,9 @@ library(remotes)
 library(readtext)
 library(formattable)
 remotes::install_github("nikita-moor/ldatuning")
-library(knitr) 
+library(knitr)
+library(ellmer)
+library(glue)
 ```
 
 
@@ -775,11 +780,333 @@ ggplot(vizDataFrame, aes(x=year, y=value, fill=category)) +
        caption = "N=505 articles. Source: Nexis Uni. Data Graphic by Daria Davydova, University of Maryland. 12/05/2026")
 ```
 
-![Topics identified through topic modeling in news articles mentioning Aleksandr Dugin.](charts/rq1/topicm.svg)
-
 ## AI Content Analysis
 
-![How English-Language Media Framed Dugin’s Relationship with Putin.](charts/rq1/content_an.png)
+```{r include=FALSE}
+usethis::edit_r_environ()
+```
+
+```{r echo=FALSE}
+#| include: false
+chat <- chat_openai(model="gpt-6-luna")
+
+chat$chat("Hello World")
+?chat_openai
+```
+
+```{r echo=FALSE}
+#| include: false
+llm_text <- articles_df |> 
+  filter(!is.na(sentence)) |> 
+  slice(1:1000)
+
+llm_text <- llm_text |> 
+  mutate(sentence = gsub("\n", " ", sentence)) |> 
+  mutate(sentence = gsub("\\s+", " ", sentence))
+
+```
+
+```{r echo=FALSE}
+#| include: false
+process_articles <- function(df) {
+  # First group by article identifiers and concatenate sentences
+  # Using filename as the identifier, but you might need to use other columns
+  compiled_df <- df %>%
+    group_by(filename) %>%
+    summarize(
+      sentence = paste(na.omit(sentence), collapse = " "),
+      # consolidating metadata into single row per article
+      title = first(title),
+      date = first(published_date),
+      year = year(date),
+      filename = first(filename)
+    )
+  
+  # lowercase words (preserving spaces)
+  compiled_df <- compiled_df %>%
+    mutate(sentence = tolower(sentence))
+  
+  return(compiled_df)
+}
+
+# Apply the function to your dataframe
+processed_llm_text <- process_articles(llm_text)
+
+# Prepare data with filenames and content
+articles_for_analysis <- processed_llm_text %>%
+  select(filename, sentence) %>%
+  mutate(article_data = paste("FILENAME:", filename, "\nCONTENT:", sentence))
+
+# Combine with clear separators
+combined_text_with_filenames <- paste(articles_for_analysis$article_data, 
+                                    collapse = "\n\n---ARTICLE SEPARATOR---\n\n")
+```
+
+```{r echo=FALSE}
+#| include: false
+chat <- chat_openai(
+  model="gpt-6-luna", 
+  system_prompt = "
+  You are an academic researcher performing context analysis on selected articles. 
+  
+  Analyze each article and classify it based on these criteria:
+  
+1. If an article contains two or more mentions of any of the following terms, classify it as 'influence on Putin':
+   - Putin's brain
+   - Putin's Rasputin
+   - advi*
+   - mentor*
+   - guru
+   - influen*
+
+2. If an article contains mentions of any of the following terms, classify it as 'negative':
+   - crazy*
+   - mystic*
+   - evil*
+
+An article can belong to both categories.
+
+
+  Return ONLY a CSV-formatted result with exactly two columns:
+  filename,category
+  
+  For example:
+  filename,category
+  filename,influence on Putin
+  filename2,influence on Putin;negative
+  filename3,negative
+  
+  No additional text, explanations, or summary counts."
+)
+
+# Send to the LLM
+response <- chat$chat(combined_text_with_filenames)
+```
+
+```{r echo=FALSE}
+#| include: false
+process_llm_response_to_df <- function(response) {
+  # Extract lines
+  lines <- strsplit(response, "\n")[[1]]
+  
+  # Remove markdown code block markers if present
+  lines <- lines[!grepl("^```", lines)]
+  
+  # Initialize vectors for data
+  filenames <- c()
+  categories <- c()
+  
+  # Flag to track if we're processing data (after header)
+  header_found <- FALSE
+  
+  for (line in lines) {
+    # Skip empty lines
+    if (trimws(line) == "") next
+    
+    # Skip row numbers or other artifacts (lines with asterisks)
+    if (grepl("\\*\\*", line)) next
+    
+    # Check if this is the header line
+    if (grepl("filename,category", line, ignore.case = TRUE)) {
+      header_found <- TRUE
+      next
+    }
+    
+    # Process data lines (only after header is found)
+    if (header_found) {
+      parts <- strsplit(line, ",")[[1]]
+      if (length(parts) >= 2) {
+        filenames <- c(filenames, parts[1])
+        categories <- c(categories, paste(parts[2:length(parts)], collapse=","))
+      }
+    }
+  }
+  
+  # Create and return the dataframe
+  if (length(filenames) > 0) {
+    data.frame(
+      filename = filenames,
+      category = categories,
+      stringsAsFactors = FALSE
+    )
+  } else {
+    # Return empty dataframe with correct structure if no data found
+    data.frame(
+      filename = character(0),
+      category = character(0),
+      stringsAsFactors = FALSE
+    )
+  }
+}
+
+result_df <- process_llm_response_to_df(response)
+
+result_df
+
+```
+
+```{r echo=FALSE}
+#| include: false
+processed1 <- result_df |> 
+  mutate(ai_correct = " ",
+         ai_wrong = " ",
+         unsure = " ",
+         notes = " ")
+
+instructions <- tibble(
+  filename = c(
+    " ",
+"If an article contains two or more mentions of any of the following terms, classify it as 'influence on Putin':",
+  "- Putin's brain",
+  "- Putin's Rasputin",
+  "- advi*",
+  "- mentor*",
+  "- guru",
+  " - influen*",
+"If an article contains mentions of any of the following terms, classify it as 'negative':",
+   "- crazy*",
+   "- mystic*",
+   "- evil*",
+"An article can belong to both categories."
+
+  ) |> str_wrap(width = 60)
+)
+
+# 2. Append the instructions to the bottom of your dataset
+spreadsheet <- bind_rows(processed1, instructions)
+
+write.csv(spreadsheet, "spreadsheet_ai_verification.csv")
+
+
+file_paths1 <- processed1$path
+processed_list <- lapply(file_paths1, read_lines)
+```
+
+
+```{r include=FALSE}
+# 1. Group by filename, combine sentences into a single text block per file
+file_blocks <- llm_text %>%
+  group_by(filename) %>%
+  summarize(file_content = paste(sentence, collapse = "\n"), .groups = "drop") %>%
+  pull(file_content)
+
+# 2. Define the separator (two rows of asterisks)
+separator <- "\n\n**********\n**********\n\n"
+
+# 3. Collapse all file blocks together with the separator
+combined_output <- paste(file_blocks, collapse = separator)
+
+# 4. Write the final string to output.txt
+writeLines(combined_output, "output.txt")
+```
+
+```{r include=FALSE}
+prompt2 <- "Using your previous content analysis, write R code for a bar
+chart showing the percentage of articles in Category 1 only, Category 2
+only, both categories, or neither category."
+
+reply2 <- chat$chat(prompt2, echo = "none")
+cat(reply2)
+```
+
+```{r include=FALSE}
+verified <- read_csv("spreadsheet_ai_verification.csv", show_col_types = FALSE)
+
+```
+
+
+```{r include=FALSE}
+article_categories <- verified |> #updated with ChatGPT
+  filter(!is.na(filename), filename != "") |>
+  summarise(
+    influence = any(category %in% c(
+      "influence on Putin", "influence on Putin;negative"
+    )),
+    negative = any(category %in% c(
+      "negative", "influence on Putin;negative"
+    )),
+    .by = filename
+  ) |>
+  mutate(category = case_when(
+    influence & negative ~ "Both categories",
+    influence ~ "Influence on Putin only",
+    negative ~ "Negative only",
+    TRUE ~ "Neither category"
+  )) |>
+  count(category, name = "count") |>
+  mutate(percentage = 100 * count / sum(count))
+
+article_categories
+```
+
+```{r eval=TRUE, echo=FALSE}
+article_categories |> 
+  distinct(category, .keep_all = TRUE) |> 
+  ggplot(aes(x = category, y = percentage)) +
+  ylab("Percentage of articles") +
+  xlab("") +
+  geom_col(fill = "#a10001") +
+  scale_x_discrete( 
+    labels = function(x) stringr::str_wrap(x, width = 15)
+  ) +
+  scale_y_continuous(labels = function(x) paste0(x, "%")) +
+  labs(title = "Articles Covering Aleksandr Dugin by Content Analysis",
+       subtitle = "Articles Published by the Foreign Media Outlets",
+       caption = "N=23 articles. Source: Nexis Uni. Data Graphic by Daria Davydova, University of Maryland. 12/05/2026")
+```
+
+```{r echo=FALSE}
+#| include: false
+chat <- chat_openai(model="gpt-6-luna")
+
+chat$chat("You are an academic researcher performing context analysis on selected articles. 
+  
+  Analyze how the article presents Aleksandr Dugin’s relationship with
+Vladimir Putin. Use only the supplied article.
+
+For each distinct claim about that relationship, return:
+
+- claim_type: personal ties or access, ideological similarity,
+  influence on Putin, or other.
+- attribution: journalist, named source, unnamed source, or unclear.
+  Give the source's name if available.
+- journalistic_stance: presents the claim as fact, reports it without
+  taking a position, qualifies it, or challenges it.
+- evidence_reported: briefly describe any evidence the article gives
+  for the claim. If it provides none, return /none stated/.
+- quote: copy the exact passage that supports your coding.
+
+If the journalist reports a claim in one passage and challenges it
+elsewhere, include both passages. Do not infer influence from shared
+views or from references to the Kremlin alone. If the article makes
+no claim linking Dugin to Putin, return an empty list."
+)
+# Send to the LLM
+response3 <- chat$chat(combined_text_with_filenames)
+
+?chat_openai
+```
+
+```{r}
+#| include: false
+
+csv_text <- chat$chat(
+  "Convert your previous analysis into CSV, using one row per coded claim.
+  Use these columns: filename, claim_type, media outlet, journalistic_stance, quote.
+  Keep the original coding and copy the quotes verbatim.
+  Use the filenames from the supplied articles. Leave missing fields blank.
+  Return only valid CSV with a header, without Markdown or commentary."
+)
+
+writeLines(csv_text, "dugin_content_analysis.csv")
+```
+
+::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
+<iframe title="How English-Language Media Framed Dugin’s Relationship with Putin" aria-label="Table" id="datawrapper-chart-i6WuK" src="https://datawrapper.dwcdn.net/i6WuK/4/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="1023" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```{=html}
+<script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
+```
+:::
 
 # RQ2: How Did Dugin's Portrayals by English-Language Media Outlets Change Over Time?
 
@@ -807,20 +1134,6 @@ We have divided the dataset into six periods:
 The chart below shows the number of articles collected for each period.
 
 ![Periodical Grouping of Articles Covering Aleksandr Dugin](charts/rq2/dugin_periods.png)
-
-## **Word Clouds by Period**
-
-**Before The Crimea Annexation and The Donbas War ![Before The Crimea Annexation and The Donbas War](charts/rq2/wordcloud_1.svg)**
-
-**The Crimea Annexation and the Beginning of the Donbas War![The Crimea Annexation and the Beginning of the Donbas War](charts/rq2/wordcloud_2.svg)**
-
-**The Donbas War since 2015![The Donbas War since 2015](charts/rq2/wordcloud_3.svg)**
-
-**Beginning of the Full-Scale Invasion of Ukraine![Beginning of the Full-Scale Invasion of Ukraine](charts/rq2/wordcloud_4.svg)**
-
-**Darya Dugina's Assassination![Darya Dugina's Assassination](charts/rq2/wordcloud_5.svg)**
-
-**The Full-Scale Invasion of Ukraine: Main Phase![The Full-Scale Invasion of Ukraine: Main Phase](charts/rq2/wordcloud_6.svg)**
 
 ## **Most Frequent Bigrams by Period**
 
@@ -853,7 +1166,7 @@ dugin_periods |>
   count(period)
 ```
 
-```{r}
+```{r eval=TRUE, echo=FALSE}
 dugin_periods |> 
   distinct(filename, .keep_all = TRUE) |> 
   count(period) |> 
