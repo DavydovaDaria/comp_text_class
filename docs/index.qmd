@@ -4,8 +4,11 @@ author: "Daria Davydova"
 date: "12-6-2026"
 format:
   html:
-    theme: cosmo
+    theme: darkly
 ---
+<style>
+body { background-color: #000; }
+</style>
 
 # **“Putin’s Brain”, ”Fascist”, ”Madman”: the Imperial Ideologue Aleksandr Dugin in the English-Language Media in 2013-2026**
 
@@ -119,6 +122,14 @@ textdata <- articles_df %>%
 textdata %>% 
   ggplot(aes(x=year)) +
   geom_point(aes(y=word_count), stroke=5, color = "#b5270f") +
+  theme_dark() +
+  theme(
+    plot.background = element_rect(fill = "black", colour = NA),
+    panel.background = element_rect(fill = "black", colour = NA),
+    text = element_text(colour = "white"),
+    axis.text = element_text(colour = "white"),
+    axis.line = element_line(colour = "white")
+) +
   scale_y_continuous(
     name = "Word count", limits=c(0, 18000))+
   #scale_y_continuous(labels = scales::percent) +
@@ -133,9 +144,11 @@ textdata %>%
 
 More than a third (n = 130) of the articles were published by U.S. media outlets. The United Kingdom ranked second (n = 89), and Mexico ranked third (n = 44). The rest of the articles were published in about 40 other countries in North America, Europe, Asia, Africa, and Australia. These proportions show how much attention media outlets in different countries gave Dugin and Russian foreign policy within our dataset. We would expect Ukraine to rank higher, since Dugin frequently discusses this country in the context of Russian politics. However, the dataset contains only one article from a Ukrainian outlet. This may be because Nexis Uni, the platform where we collected the dataset, has limited coverage of Ukrainian media outlets. Another possible reason is that most Ukrainian media outlets publish in Ukrainian or Russian. If the dataset was limited to English-language articles, the small number of English-language outlets based in Ukraine may also help explain why so few articles from Ukraine were included. Few English-language publications are based in Ukraine, and their capacity to cover Russian traditionalist ideology is limited.
 
-<iframe title="Countries Represented in the Collection of Articles Mentioning Aleksandr Dugin (2013–2026)" aria-label="Choropleth map" id="datawrapper-chart-V3DbS" src="https://datawrapper.dwcdn.net/V3DbS/5/" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="436" data-external="1">
+::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
+<iframe title="Countries Represented in the Collection of Articles Mentioning Aleksandr Dugin (2013–2026)" aria-label="Choropleth map" id="datawrapper-chart-V3DbS" src="https://datawrapper.dwcdn.net/V3DbS/6/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="449" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
 
-</iframe>
+:::
+
 
 # Research questions
 
@@ -765,19 +778,19 @@ western_politics$story_id <- gsub("X", "", western_politics$story_id)
 ggplot(vizDataFrame, aes(x=year, y=value, fill=category)) + 
   geom_bar(stat = "identity") + ylab("proportion") + 
   theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
-   scale_fill_manual(values=c("#9933FF",
-                              "#33FFFF",
-                              "red",
-                              "yellow",
-                              "darkblue",
-                              "green"))+
-   #                           "blue"))+ 
-   #                           #"pink",
-   #                           #"gray",
-   #                           #"orange")) +
+  theme_minimal() +
+theme(
+  plot.background = element_rect(fill = "black", colour = NA),
+  panel.background = element_rect(fill = "black", colour = NA),
+  text = element_text(colour = "white"),
+  axis.text = element_text(colour = "white"),
+  axis.text.x = element_text(angle = 90, hjust = 1),
+  panel.grid.major = element_line(colour = "#333333"),
+  panel.grid.minor = element_blank()
+)+
   labs(title = "Common Narratives in Dugin Coverage",
        subtitle = "Six topics in the articles mentioning Aleksandr Dugin, N=505",
-       caption = "N=505 articles. Source: Nexis Uni. Data Graphic by Daria Davydova, University of Maryland. 12/05/2026")
+       caption = "505 articles. Source: Nexis Uni. Data Graphic by Daria Davydova.\n University of Maryland. 12/05/2026")
 ```
 
 ## AI Content Analysis
@@ -1046,10 +1059,18 @@ article_categories |>
   ylab("Percentage of articles") +
   xlab("") +
   geom_col(fill = "#a10001") +
+  geom_text(aes(label = sprintf("%.1f%%", percentage)), colour = "white", vjust = -0.4) +
   scale_x_discrete( 
     labels = function(x) stringr::str_wrap(x, width = 15)
   ) +
   scale_y_continuous(labels = function(x) paste0(x, "%")) +
+  theme_dark() +
+  theme(
+    plot.background = element_rect(fill = "black", colour = NA),
+    panel.background = element_rect(fill = "black", colour = NA),
+    text = element_text(colour = "white"),
+    axis.text = element_text(colour = "white")
+) +
   labs(title = "Articles Covering Aleksandr Dugin by Content Analysis",
        subtitle = "Articles Published by the Foreign Media Outlets",
        caption = "N=23 articles. Source: Nexis Uni. Data Graphic by Daria Davydova, University of Maryland. 12/05/2026")
@@ -1157,7 +1178,14 @@ dugin_periods |>
   ylab("Count of articles by period") +
   xlab("") +
   geom_col(fill = "#a10001") +
-  geom_text(aes(label = n), vjust = -0.4) + #added with ChatGPT
+  geom_text(aes(label = n), colour = "white", vjust = -0.4) +
+  theme_dark() +
+  theme(
+    plot.background = element_rect(fill = "black", colour = NA),
+    panel.background = element_rect(fill = "black", colour = NA),
+    text = element_text(colour = "white"),
+    axis.text = element_text(colour = "white")
+) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.1))) + 
   scale_x_discrete(
     labels = function(x) stringr::str_wrap(x, width = 15)
@@ -1483,6 +1511,3 @@ if (knitr::is_html_output()) knitr::include_graphics("images/dugin.gif")
 
 </iframe>
 
-:::
-
---30--
