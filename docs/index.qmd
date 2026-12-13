@@ -5,10 +5,13 @@ date: "12-6-2026"
 format:
   html:
     theme: darkly
+    
 ---
 <style>
 body { background-color: #000; }
 </style>
+
+https://davydovadaria.github.io/comp_text_class/
 
 # **“Putin’s Brain”, ”Fascist”, ”Madman”: the Imperial Ideologue Aleksandr Dugin in the English-Language Media in 2013-2026**
 
@@ -28,11 +31,223 @@ This research examines how the English-language media outlets have portrayed Ale
 <iframe width="560" height="315" src="https://www.youtube.com/embed/YmYrcO_QggA" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
 </iframe>
 *Alexander Dugin addresses Ukrainians. Video credit: The Moscow Times, November 9, 2026.*
+:::
+
+For this research, we selected articles with at least three references to Dugin (N = 505). This allowed us to collect a more focused dataset, primarily on Dugin, his ideology, and his influence on Kremlin politics. The articles were published by 204 foreign media outlets.
+
+# List of Publications:
+::: {style="columns: 4 10rem; column-gap: 2rem;"}
+
+- ACTmedia News
+- Acton Institute
+- AlArabiya.net
+- American Institute For Economic Research
+- Anadolu Agency (AA)
+- Arab Times
+- Arkansas Online
+- Asia Times-English
+- Asian News International (ANI)
+- Atlantic Online
+- Azer News
+- Azernews - News from Azerbaijan, Business, Energy, Analysis
+- BBC Monitoring Central Asia Unit 
+- BBC Monitoring Europe
+- BBC Monitoring Former Soviet Union
+- BBC Monitoring Kiev Unit 
+- BBC Monitoring Trans Caucasus Unit
+- Bitcoin Magazine
+- Blue Virginia
+- Bow Island Commentator
+- Brisbane Times
+- Brock Press: Brock University
+- Business Day (South Africa)
+- Business Insider
+- Canadian Press
+- Carnegie Council Transcripts and Articles
+- CBC PODCASTS JAYME POISSON Ben Makuch
+- CE Noticias Financieras English
+- CNN NEWSROOM 2:00 PM EST Michelle Singletary
+- CNN NEWSROOM 4:00 AM EST
+- Coaldale Sunny South News
+- Congressional Documents and Publications
+- Contemporary Political Theory
+- Cyprus Mail
+- Daily Maverick
+- Daily Star Online
+- Daily Times (PK)
+- Dawn (Pakistan)
+- Defense & Foreign Affairs' Strategic Policy
+- Die Welt am Sonntag (English)
+- DownWithTyranny
+- EFE - English Newswire
+- Elder of Ziyon
+- Eurasia Review
+- EuroNews - English Version
+- EveningReport.nz
+- Express Online
+- Fair Observer
+- FARS News Agency
+- Financial Times (London, England)
+- Foreign Policy Blogs Network
+- FT.com
+- FT.com Headlines
+- Gates of Vienna
+- Global English (Middle East and North Africa Financial Network)
+- Global Voices
+- Global Voices Online - Spanish
+- Haaretz (English)
+- Haberler.com
+- Herald Sun (Australia)
+- Hindustan Times
+- Honolulu Civil Beat
+- Intellinews - Armenia Today
+- Intellinews - Georgia Today
+- Intellinews - Kyrgyzstan Today
+- Intellinews - Russia This Week
+- Intellinews - Russia Today
+- Intellinews - Tajikistan Today
+- Intellinews - Turkmenistan Today
+- Intellinews - Uzbekistan Today
+- International Business Times Australia
+- International Business Times News
+- IPS - Inter Press Service
+- Islamic Republic News Agency (English)
+- Jerusalem Post
+- Jpost.com (The Jerusalem Post online edition)
+- Kazakhstan & Central Asia This Week
+- Kazakhstan & Central Asia Today
+- Khmer Times
+- Mediaite
+- Mena Report
+- MENAFN - Business & Finance News (English)
+- Michael-In-Norfolk
+- National Post(Canada)
+- News Bites - People in Business
+- NewsRx Science Daily
+- Newstex Blogs Alternet
+- Newstex Blogs Bearing Drift
+- Newstex Blogs Bearing Drift( Virginia)
+- Newstex Blogs Coda Story
+- Newstex Blogs ConWebBlog
+- Newstex Blogs Deutsche Welle Arts and Culture
+- Newstex Blogs Rep. Matthew Shea on Facebook( Washington)
+- Newstex Blogs StopFake.org
+- Newstex Blogs StopFake.org - English
+- Newsweek Polska (English)
+- Newsweek.com
+- Ottawa Citizen
+- Pakistan Journal of European Studies
+- Pakistan News Gazette
+- Politics, Law & Government Daily
+- Postimees English
+- Postmedia Breaking News
+- Press TV
+- Radio Free Europe
+- Reason (Magazine)
+- Scotsman
+- Small Dead Animals
+- Solihull News
+- South China Morning Post
+- South China Morning Post.com
+- Sri Lanka Guardian
+- States News Service
+- StopFake.org
+- StopFake.org (English)
+- Streetwise Professor
+- Sunday Express
+- Sunday Independent
+- Targeted News Service
+- telegraph.co.uk
+- TendersInfo
+- Thai News Service
+- The Africa Report
+- The Age (Melbourne, Australia)
+- The Age (Melbourne, Australia) - Online
+- The Australian
+- The Australian Financial Review (Online)
+- The Australian Online
+- The Balochistan Times (AsiaNet)
+- The Business Insider
+- THE CHARLIE ROSE SHOW 11:00 PM EST Glenn Beck, Sarah Jessica Parker
+- THE CHARLIE ROSE SHOW 11:30 PM EST Nick Schifrin, Steven Cook, Walt Mossberg
+- The Chronicle Journal
+- The Conversation - Australia
+- The Conversation - United Kingdom
+- The Federalist Society
+- The Gold Coast Bulletin
+- The Guardian(London)
+- The Herald (Zimbabwe)
+- The Independent - Daily Edition
+- The Independent (United Kingdom)
+- The Irish Times
+- The Nation (AsiaNet)
+- The New York Times
+- The New York Times - International Edition
+- The Rising Nepal
+- The Spectator
+- The Star (Toronto, Ontario) Online
+- The Statesman (Pakistan)
+- The Sunday Herald (Glasgow)
+- The Sunday Telegraph (London)
+- The Sunday Times (London)
+- The Sydney Morning Herald
+- The Sydney Morning Herald (Australia) - Online
+- The Taber Times
+- The Telegraph (India)
+- The Times (London)
+- The Times of Central Asia
+- The Times of India (TOI)
+- The Toronto Star
+- The Vauxhall Advance
+- The Washington Spectator
+- The Week
+- The Weekly Standard
+- TheHill.com
+- Theoretical Criminology
+- therecord.com
+- thestar.com
+- thesun.co.uk
+- thetimes.co.uk
+- Times Higher Education
+- Times Now
+- Townsville Bulletin (Australia)
+- Trend Daily Economic News
+- Trend Daily News (Azerbaijan)
+- Trend News Agency - Central Asia (English)
+- TUCKER CARLSON TONIGHT
+- TVEyes - BBC 1 East
+- TVEyes - BBC 1 East Midlands
+- TVEyes - BBC 1 London
+- TVEyes - BBC 1 North
+- TVEyes - BBC 1 North East and Cumbria
+- TVEyes - BBC 1 North West
+- TVEyes - BBC 1 Northern Ireland
+- TVEyes - BBC 1 Oxford
+- TVEyes - BBC 1 Scotland
+- TVEyes - BBC 1 South East
+- TVEyes - BBC 1 South West
+- TVEyes - BBC 1 Southampton
+- TVEyes - BBC 1 Wales
+- TVEyes - BBC 1 West
+- TVEyes - BBC 1 West Midlands
+- TVEyes - BBC 1 Yorkshire and Lincolnshire
+- TVEyes - BBC 2
+- TVEyes - BBC 2 Scotland
+- TVEyes - BBC 2 Wales
+- TVEyes - BBC News 24
+- TVEyes - BBC Parliament
+- Ukrainska Pravda English
+- Vanity Fair
+- WA Today
+- Waterloo Region Record
+- Weekly Blitz
+-  Yerepouni Daily News
+
 
 :::
 
 
-For this research, we selected articles with at least three references to Dugin (N = 505). This allowed us to collect a more focused dataset, primarily on Dugin, his ideology, and his influence on Kremlin politics. Each dot represents an article mentioning Aleksandr Dugin. The horizontal axis shows the year of publication, and the vertical axis shows the number of words in the article. Articles published in the same year with the same word count may overlap. Most articles contained under 5,000 words, while about 20% were long reads of up to 17,000 words.
+In the graphic below, each dot represents an article mentioning Aleksandr Dugin. The horizontal axis shows the year of publication, and the vertical axis shows the number of words in the article. Articles published in the same year with the same word count may overlap. Most articles contained under 5,000 words, while about 20% were long reads of up to 17,000 words.
 
 ```{=html}
 <script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
@@ -798,7 +1013,19 @@ theme(
        caption = "505 articles. Source: Nexis Uni. Data Graphic by Daria Davydova.\n University of Maryland. 12/05/2026")
 ```
 
+The AI-assisted content analysis identified six recurring themes in the article collection. The chart uses the following labels for these themes.
+- donald_trump — Articles that discuss U.S. politics, particularly the actions and decisions of President Donald Trump and his predecessors.
+- dugin_ideas — Articles that examine Aleksandr Dugin’s philosophical and political ideas in greater depth.
+- dugina_assasination — This category is named after Aleksandr Dugin’s daughter, Darya Dugina, who was killed in a car bombing in 2022 for which the Ukrainian side claimed responsibility. It also includes articles about Russia–Ukraine relations and Dugin’s views on them.
+- russia_ukraine — Articles that focus primarily on relations between Russia and Ukraine, including Russia’s annexation of Crimea, the war in Donbas, and the full-scale invasion that began in 2022.
+- supremacy_views — Articles that discuss ideas associated with Dugin, including neo-Eurasianism, suprematism, and the idea that Russia follows a distinct path.
+- western_politics — Articles that discuss relations between Western countries and Russia.
+The chart shows how the relative share of each theme changed from 2013 to 2026.
+
 ## AI Content Analysis
+
+We used AI-assisted content analysis to examine two subsets of the dataset, consisting of 23 and 19 articles, respectively. We looked for references to Dugin’s influence on Putin and for negative remarks about Dugin. Most of the articles analyzed contained references to his possible influence on Putin, while negative remarks about Dugin were much less common. 
+
 
 ```{r include=FALSE}
 usethis::edit_r_environ()
@@ -1127,6 +1354,8 @@ csv_text <- chat$chat(
 writeLines(csv_text, "dugin_content_analysis.csv")
 ```
 
+We also examined how articles presented claims about Dugin’s influence on Putin. Some authors challenged the claim directly, while others noted that the available evidence did not establish that Dugin had influenced the Russian president.
+
 ::: {style="margin: 1.5rem auto; padding: 20px; background: #222; box-sizing: border-box;"}
 <iframe title="How English-Language Media Framed Dugin’s Relationship with Putin" aria-label="Table" id="datawrapper-chart-i6WuK" src="https://datawrapper.dwcdn.net/i6WuK/4/?dark=true" scrolling="no" frameborder="0" style="width: 0; min-width: 100% !important; border: none;" height="1023" data-external="1"></iframe><script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
 ```{=html}
@@ -1201,6 +1430,8 @@ dugin_periods |>
 ```
 
 ## **Most Frequent Bigrams by Period**
+
+We ranked the most frequent bigrams in each of the six periods. The number of articles varies by period, and the charts show how the phrases and themes that recur in coverage of Dugin changed over time.
 
 ```{r include=FALSE}
 # Content break up into  periods
@@ -1519,3 +1750,4 @@ if (knitr::is_html_output()) knitr::include_graphics("images/dugin.gif")
 </iframe>
 *GIF uploaded by MaryTheBased via Tenor* 
 
+*For this research, ChatGPT was used to assist with content analysis and to troubleshoot R code.*
