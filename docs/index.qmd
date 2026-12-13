@@ -12,7 +12,7 @@ body { background-color: #000; }
 
 # **“Putin’s Brain”, ”Fascist”, ”Madman”: the Imperial Ideologue Aleksandr Dugin in the English-Language Media in 2013-2026**
 
-![Putin's Brain](images/dugin2.jpg)
+![Aleksandr Dugin. Photo credit: Maxim Shemetov/Reuters](images/dugin2.jpg)
 
 This study examines how the English-language media outlets have constructed Russian philosopher Aleksandr Dugin’s public image from 2013 through 2026, with particular attention to the recurring narrative of Dugin as “Putin’s brain.” Drawing on a corpus of 505 articles, the paper traces how journalists have framed Dugin’s ideology, his alleged influence on Vladimir Putin, and his connection to Russia’s foreign policy, after the annexation of Crimea in 2014 and the full-scale invasion of Ukraine in 2022.
 
@@ -26,11 +26,13 @@ This research examines how the English-language media outlets have portrayed Ale
 
 ::: {#Dugin_video}
 <iframe width="560" height="315" src="https://www.youtube.com/embed/YmYrcO_QggA" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
-
 </iframe>
+*Alexander Dugin addresses Ukrainians. Video credit: The Moscow Times, November 9, 2026.*
+
 :::
 
-For this research, we selected articles with at least three references to Dugin (n = 505). This allowed us to collect a more focused dataset, primarily on Dugin, his ideology, and his influence on Kremlin politics. Most articles contained under 5,000 words, while about 20% were long reads of up to 17,000 words.
+
+For this research, we selected articles with at least three references to Dugin (N = 505). This allowed us to collect a more focused dataset, primarily on Dugin, his ideology, and his influence on Kremlin politics. Each dot represents an article mentioning Aleksandr Dugin. The horizontal axis shows the year of publication, and the vertical axis shows the number of words in the article. Articles published in the same year with the same word count may overlap. Most articles contained under 5,000 words, while about 20% were long reads of up to 17,000 words.
 
 ```{=html}
 <script type="text/javascript">(function(){function e(){window.addEventListener(`message`,function(e){if(e.data[`datawrapper-height`]!==void 0){var t=document.querySelectorAll(`iframe`);for(var n in e.data[`datawrapper-height`])for(var r=0,i;i=t[r];r++)if(i.contentWindow===e.source){var a=e.data[`datawrapper-height`][n]+`px`;i.style.height=a}}})}e()})();</script>
@@ -139,6 +141,7 @@ textdata %>%
     caption = "N=505 articles. Source: Nexis Uni Data. Graphic by Daria Davydova, 12/05/2026"
   )
 ```
+
 
 # Countries Represented in the Collection
 
@@ -308,9 +311,11 @@ write.csv(putin_brain_by_year, "putin_brain_by_year.csv")
 
 ## Sentiment And Profanity
 
+The sentiment score, calculated using sentimentr, estimates the tone of the sentence as a whole. Positive scores indicate more positive wording, negative scores indicate more negative wording, and a score near zero indicates little overall polarity.
+
 The tone of coverage of Dugin is relatively mild. This is to be expected given that the study focused on journalistic texts. Professional news outlets generally maintain a restrained tone regardless of their stance toward the person they cover.
 
-The most positive sentence referring directly to Dugin (#26626) received a sentiment score of +1.019, while most positively scored sentences fell below +1. The positive words and phrases in these sentences describe the intellectual qualities of Dugin and the groups he was associated with. Examples include **quite intellectual group**, **a gifted man**, **a very erudite autodidact**, **unquestionably smart enough**, and **prophet**. These descriptions acknowledge Dugin’s intelligence, erudition, and foresight.
+The most positive sentence referring directly to Dugin received a sentiment score of +1.019, while most positively scored sentences fell below +1. The positive words and phrases in these sentences describe the intellectual qualities of Dugin and the groups he was associated with. Examples include **quite intellectual group**, **a gifted man**, **a very erudite autodidact**, **unquestionably smart enough**, and **prophet**. These descriptions acknowledge Dugin’s intelligence, erudition, and foresight.
 
 At the negative end, the lowest-scoring sentences cluster around −1. The most negative sentence (#6849) received a sentiment score of -1.266, deviating further in the negative direction. However, this sentiment is not directed at Dugin himself. The scores appear to reflect negatively charged language in the surrounding context. Examples include **war**, **annexation**, **defeat**, **kill** (from a direct quote from Dugin), **anti-Zionist**, **anti-Semitism**, **murky**, and **Satanism**. None of those terms reflect negatively on Dugin, but the context in which he is mentioned is mostly dark.
 
@@ -1503,11 +1508,14 @@ write.csv(bigrams_top_6, "bigrams_top_6.csv")
 This study shows that Alexander Dugin’s media image shifted sharply after 2014. Before Russia’s annexation of Crimea, he was often portrayed as a marginal, eccentric, or radical thinker. After 2014, and especially after the full-scale invasion of Ukraine in 2022, foreign journalists increasingly connected Dugin’s neo-Eurasianist ideas to the Kremlin’s foreign policy and the war in Ukraine. The label “Putin’s brain” became the most visible expression of this shift. Yet the phrase works more as a media label than as a proven description of Dugin’s real political role. It simplifies the complex relationship between ideology, authoritarian power, and war by presenting Dugin as the intellectual source of Putin’s actions. Ultimately, Dugin’s personal influence on Putin remains unproven and probably overstated. But his ideological relevance is harder to dismiss. Even if Dugin is not literally “Putin’s brain,” many of his long-standing ideas – anti-Western civilizational conflict, Russian imperial restoration, and the denial of Ukraine’s independent future – have moved from the radical margins into the language of Russian state power.
 
 ```{r text_to_columns.gif, out.width="100%", echo=FALSE}
+#| include: false
 ### Embed a GIF
 #First, download a GIF (extension will be .gif) and load it into "images" folder
 if (knitr::is_html_output()) knitr::include_graphics("images/dugin.gif")
 
 ```
 
+<div class="tenor-gif-embed" data-postid="1197353294575297657" data-share-method="host" data-aspect-ratio="1" data-width="100%"><a href="https://tenor.com/view/alexander-dugin-aleksander-dugin-dugin-tfr-hoi4-gif-1197353294575297657">Alexander Dugin Aleksander Dugin GIF</a>from <a href="https://tenor.com/search/alexander+dugin-gifs">Alexander Dugin GIFs</a></div> <script type="text/javascript" async src="https://tenor.com/embed.js"></script>
 </iframe>
+*GIF uploaded by MaryTheBased via Tenor* 
 
