@@ -377,6 +377,7 @@ install.packages("svglite")
 library(svglite)
 library(wordcloud)
 ```
+
 ```{r}
 svglite("wordcloud.svg", width = 10, height = 7) #with ChatGPT
 set.seed(70)
@@ -1231,8 +1232,6 @@ bigrams_top_5 <- bigrams2_5 %>%
 ```{r}
 write.csv(bigrams_top_5, "bigrams_top_5.csv")
 ```
-
-
 
 # 6.The Full-Scale Invasion of Ukraine Main Phase, September 21, 2022 - November 26, 2026
 
